@@ -1000,6 +1000,8 @@ def poster_urls(meta: dict) -> list[str]:
     return urls
 
 
+# raise when the cards' drawing or picture sources change, so every card redraws on the next run
+ART_DESIGN = "2026-12-25-fanart"  # fanart.tv art, boxed title art, card-name focus titles
 TILE_STYLE = "b"  # raise when the tile design changes: b = number beside the poster (Dec 25)
 
 
@@ -1297,6 +1299,8 @@ def run(
         and pick.get("kind") != "fallback"
         and history.get(cid, {}).get("fresh") == today
         and (out / "art" / f"{cid}.jpg").is_file()
+        # a new card design redraws every card at once instead of on tomorrow's change
+        and history.get("_design") == ART_DESIGN
     }
     # and their franchises, so a card that changes mid-day can't take a sequel of another card's
     held_franchises = {cid: franchise({"name": previous[cid].get("title", "")}) for cid in held}
@@ -1492,6 +1496,7 @@ def run(
     elif serious:
         history["_alerted"] = today
     history["_day"] = today
+    history["_design"] = ART_DESIGN
     cache_file.write_text(json.dumps({"day": today, "pages": deep}, ensure_ascii=False) + "\n")
     for cid, pick in picks.items():
         if pick.get("imdb") and pick.get("kind") != "fallback":
