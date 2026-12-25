@@ -1226,7 +1226,8 @@ def top10_item(meta: dict, rank: int, kind: str, poster: str) -> dict:
     for field in ("background", "logo"):
         if link := https(meta.get(field)):
             item[field] = link
-    for field in ("releaseInfo", "imdbRating", "runtime"):
+    # no year: it shows under each numbered tile (owner's call, Dec 25)
+    for field in ("imdbRating", "runtime"):
         if isinstance(meta.get(field), (str, int, float)):
             item[field] = str(meta[field])[:40]
     genres = meta.get("genres")
