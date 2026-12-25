@@ -412,6 +412,10 @@ FANART_HEADER = {"name": "api-key"}  # switched to client-key if a personal key 
 def fanart_key() -> str | None:
     """The optional fanart.tv key, from the FANART_API_KEY secret (project or personal key)."""
     key = os.environ.get("FANART_API_KEY", "").strip()
+    # fanart.tv keys are 32 hex characters; a label pasted along with one is ignored
+    found = re.findall(r"(?<![0-9a-fA-F])[0-9a-fA-F]{32}(?![0-9a-fA-F])", key)
+    if len(found) == 1:
+        return found[0]
     return key if re.fullmatch(r"[A-Za-z0-9]{16,64}", key) else None
 
 
