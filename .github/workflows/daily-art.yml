@@ -58,9 +58,12 @@ jobs:
           # optional: with it, cards get backdrops with no title printed on them and skip
           # obscure titles; without it, the job works as before
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          # optional: fanart.tv's hand-picked title logos and textless backgrounds, tried first
+          FANART_API_KEY: ${{ secrets.FANART_API_KEY }}
         run: |
           echo "::add-mask::${STUMPY_METADATA_URL%/manifest.json}"
           if [ -n "$TMDB_API_KEY" ]; then echo "::add-mask::$TMDB_API_KEY"; fi
+          if [ -n "$FANART_API_KEY" ]; then echo "::add-mask::$FANART_API_KEY"; fi
           python daily/pick_art.py daily/cards.json out || echo "failed=true" >> "$GITHUB_OUTPUT"
 
       # Only the pictures (and the Top 10 addon) are published, with the modified times pick_art.py gave them (Pages
