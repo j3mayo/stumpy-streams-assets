@@ -1,0 +1,1045 @@
+{
+ "site": "https://j3mayo.github.io/stumpy-streams-assets",
+ "skip": [
+  "tt26598805",
+  "tt22084616",
+  "tt34890576",
+  "tt1756855",
+  "tt2044056",
+  "tt36843594",
+  "tt6151526",
+  "tt5950044",
+  "tt28607951"
+ ],
+ "top10": [
+  {
+   "kind": "movie",
+   "list": "mdblist.official.justwatch-streaming-charts.movies",
+   "id": "stumpy-top10-movies",
+   "name": "Top 10 movies today"
+  },
+  {
+   "kind": "series",
+   "list": "mdblist.official.justwatch-streaming-charts.series",
+   "id": "stumpy-top10-shows",
+   "name": "Top 10 shows today"
+  }
+ ],
+ "cards": [
+  {
+   "id": "trending",
+   "name": "Trending",
+   "fallback": "tt30144839",
+   "lists": [
+    [
+     "movie",
+     "tmdb.trending"
+    ],
+    [
+     "series",
+     "tmdb.trending"
+    ]
+   ],
+   "rotate": 3,
+   "pages": 2
+  },
+  {
+   "id": "popular-this-week",
+   "name": "Popular This Week",
+   "fallback": "tt33043892",
+   "lists": [
+    [
+     "movie",
+     "mdblist.official.most-watched-week.movies"
+    ],
+    [
+     "series",
+     "mdblist.official.most-watched-week.series"
+    ]
+   ],
+   "rotate": 3,
+   "pages": 2,
+   "series_max_age": 12
+  },
+  {
+   "id": "hot-on-streaming",
+   "name": "Hot on Streaming",
+   "fallback": "tt12324366",
+   "lists": [
+    [
+     "movie",
+     "mdblist.official.justwatch-streaming-charts.movies"
+    ],
+    [
+     "series",
+     "mdblist.official.justwatch-streaming-charts.series"
+    ]
+   ],
+   "rotate": 3,
+   "pages": 2,
+   "max_age": 5
+  },
+  {
+   "id": "new-releases",
+   "name": "New Releases",
+   "fallback": "tt18224594",
+   "lists": [
+    [
+     "movie",
+     "mdblist.86934"
+    ],
+    [
+     "series",
+     "mdblist.2194"
+    ]
+   ],
+   "rotate": 3,
+   "pages": 2,
+   "unrated_ok": true,
+   "max_age": 1
+  },
+  {
+   "id": "on-tv-today",
+   "name": "On TV Today",
+   "fallback": "tt11691774",
+   "lists": [
+    [
+     "series",
+     "tmdb.airing_today"
+    ]
+   ],
+   "rotate": 3,
+   "pages": 10,
+   "require_in": [
+    [
+     "series",
+     "tmdb.trending"
+    ],
+    [
+     "series",
+     "mdblist.official.most-watched-week.series"
+    ]
+   ]
+  },
+  {
+   "id": "in-theaters",
+   "name": "In Theaters",
+   "fallback": "tt21357150",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.in_theaters.stumpy01"
+    ]
+   ],
+   "rotate": 3,
+   "pages": 2,
+   "unrated_ok": true,
+   "max_age": 1
+  },
+  {
+   "id": "now-at-home",
+   "name": "Now at Home",
+   "fallback": "tt33764258",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.just_out_of_theaters.stumpy01"
+    ]
+   ],
+   "rotate": 3,
+   "pages": 2,
+   "unrated_ok": true,
+   "max_age": 1
+  },
+  {
+   "id": "coming-soon",
+   "name": "Coming Soon",
+   "fallback": "tt6113186",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.coming_soon.stumpy01"
+    ]
+   ],
+   "rotate": 3,
+   "pages": 2,
+   "unrated_ok": true,
+   "max_age": 1
+  },
+  {
+   "id": "netflix",
+   "name": "Netflix",
+   "fallback": "tt4574334",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.streaming_netflix_8_0.mx6pg004"
+    ],
+    [
+     "series",
+     "tmdb.discover.series.streaming_netflix_8_0.mx6pg004"
+    ]
+   ],
+   "rotate": 4,
+   "recent_years": 3,
+   "pages": 2,
+   "logo": "netflix.png",
+   "tile": {
+    "colors": [
+     "#0d0d0d",
+     "#000000",
+     "#3a0a10"
+    ],
+    "mark": "#e50914"
+   }
+  },
+  {
+   "id": "disney-plus",
+   "name": "Disney+",
+   "fallback": "tt8111088",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.streaming_disney_337_1.mx6pg004"
+    ],
+    [
+     "series",
+     "tmdb.discover.series.streaming_disney_337_1.mx6pg004"
+    ]
+   ],
+   "rotate": 4,
+   "recent_years": 3,
+   "pages": 2,
+   "logo": "disney-plus.png",
+   "tile": {
+    "colors": [
+     "#1b1464",
+     "#0a0630",
+     "#3f5bb0"
+    ]
+   }
+  },
+  {
+   "id": "hbo-max",
+   "name": "HBO Max",
+   "fallback": "tt3581920",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.streaming_hbo_max_1899_2.mx6pg004"
+    ],
+    [
+     "series",
+     "tmdb.discover.series.streaming_hbo_max_1899_2.mx6pg004"
+    ]
+   ],
+   "rotate": 4,
+   "recent_years": 3,
+   "pages": 2,
+   "logo": "hbo-max.png",
+   "tile": {
+    "colors": [
+     "#0a0d1f",
+     "#02030a",
+     "#3a3f5c"
+    ],
+    "scale": 1.2
+   }
+  },
+  {
+   "id": "hulu",
+   "name": "Hulu",
+   "fallback": "tt14452776",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.streaming_hulu_15_3.mx6pg004"
+    ],
+    [
+     "series",
+     "tmdb.discover.series.streaming_hulu_15_3.mx6pg004"
+    ]
+   ],
+   "rotate": 4,
+   "recent_years": 3,
+   "pages": 2,
+   "logo": "hulu.png",
+   "tile": {
+    "colors": [
+     "#0b3d22",
+     "#00120a",
+     "#12663a"
+    ],
+    "mark": "#1ce783"
+   }
+  },
+  {
+   "id": "prime-video",
+   "name": "Prime Video",
+   "fallback": "tt1190634",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.streaming_prime_video_9_4.mx6pg004"
+    ],
+    [
+     "series",
+     "tmdb.discover.series.streaming_prime_video_9_4.mx6pg004"
+    ]
+   ],
+   "rotate": 4,
+   "recent_years": 3,
+   "pages": 2,
+   "logo": "prime-video.png",
+   "tile": {
+    "colors": [
+     "#1b2a3a",
+     "#0a121b",
+     "#2c5a86"
+    ]
+   }
+  },
+  {
+   "id": "apple-tv",
+   "name": "Apple TV",
+   "fallback": "tt11280740",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.streaming_apple_tv_350_5.mx6pg004"
+    ],
+    [
+     "series",
+     "tmdb.discover.series.streaming_apple_tv_350_5.mx6pg004"
+    ]
+   ],
+   "rotate": 4,
+   "recent_years": 3,
+   "pages": 2,
+   "logo": "apple-tv.png",
+   "tile": {
+    "colors": [
+     "#1c1c1e",
+     "#000000",
+     "#3a3a3c"
+    ],
+    "scale": 0.9
+   }
+  },
+  {
+   "id": "paramount-plus",
+   "name": "Paramount+",
+   "fallback": "tt14186672",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.streaming_paramount_2616_2303_6.mx6pg004"
+    ],
+    [
+     "series",
+     "tmdb.discover.series.streaming_paramount_2616_2303_6.mx6pg004"
+    ]
+   ],
+   "rotate": 4,
+   "recent_years": 3,
+   "pages": 2,
+   "logo": "paramount-plus.png",
+   "tile": {
+    "colors": [
+     "#0a5bd6",
+     "#001a4d",
+     "#2f7bea"
+    ]
+   }
+  },
+  {
+   "id": "peacock",
+   "name": "Peacock",
+   "fallback": "tt0386676",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.streaming_peacock_386_387_7.mx6pg004"
+    ],
+    [
+     "series",
+     "tmdb.discover.series.streaming_peacock_386_387_7.mx6pg004"
+    ]
+   ],
+   "rotate": 4,
+   "recent_years": 3,
+   "pages": 2,
+   "logo": "peacock.png",
+   "tile": {
+    "colors": [
+     "#141414",
+     "#000000",
+     "#2c2c2c"
+    ]
+   }
+  },
+  {
+   "id": "discovery-plus",
+   "name": "Discovery+",
+   "fallback": "tt0446809",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.streaming_discovery_520_8.mx6pg004"
+    ],
+    [
+     "series",
+     "tmdb.discover.series.streaming_discovery_520_8.mx6pg004"
+    ]
+   ],
+   "rotate": 4,
+   "recent_years": 3,
+   "pages": 2,
+   "vote_floor": 0.1,
+   "logo": "discovery-plus.png",
+   "tile": {
+    "colors": [
+     "#0b1e6e",
+     "#050a2a",
+     "#2a4cc9"
+    ]
+   }
+  },
+  {
+   "id": "action",
+   "name": "Action",
+   "fallback": "tt1392190",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.action.stumpy01"
+    ],
+    [
+     "series",
+     "tmdb.discover.series.action.stumpy01"
+    ]
+   ],
+   "rotate": 7,
+   "recent_years": 3,
+   "pages": 3,
+   "series_max_age": 12,
+   "classic_after": 15,
+   "lead_genres": [
+    "Action"
+   ],
+   "skip_genres": [
+    "Animation",
+    "Anime",
+    "Children",
+    "Documentary",
+    "Reality"
+   ],
+   "art_kinds": [
+    "movie"
+   ]
+  },
+  {
+   "id": "animation",
+   "name": "Animation",
+   "fallback": "tt4633694",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.animation.stumpy01"
+    ],
+    [
+     "series",
+     "tmdb.discover.series.animation.stumpy01"
+    ]
+   ],
+   "rotate": 7,
+   "recent_years": 3,
+   "pages": 3,
+   "series_max_age": 12,
+   "classic_after": 15,
+   "lead_genres": [
+    "Animation",
+    "Anime"
+   ],
+   "skip_genres": [
+    "Children",
+    "Documentary",
+    "Reality"
+   ]
+  },
+  {
+   "id": "comedy",
+   "name": "Comedy",
+   "fallback": "tt0107048",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.comedy.stumpy01"
+    ],
+    [
+     "series",
+     "tmdb.discover.series.comedy.stumpy01"
+    ]
+   ],
+   "rotate": 7,
+   "recent_years": 3,
+   "pages": 3,
+   "series_max_age": 12,
+   "classic_after": 15,
+   "lead_genres": [
+    "Comedy"
+   ],
+   "skip_genres": [
+    "Animation",
+    "Anime",
+    "Children",
+    "Documentary",
+    "Reality"
+   ]
+  },
+  {
+   "id": "crime",
+   "name": "Crime",
+   "fallback": "tt0407887",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.crime.stumpy01"
+    ],
+    [
+     "series",
+     "tmdb.discover.series.crime.stumpy01"
+    ]
+   ],
+   "rotate": 7,
+   "recent_years": 3,
+   "pages": 3,
+   "series_max_age": 12,
+   "classic_after": 15,
+   "lead_genres": [
+    "Crime"
+   ],
+   "skip_genres": [
+    "Animation",
+    "Anime",
+    "Children",
+    "Documentary",
+    "Reality"
+   ]
+  },
+  {
+   "id": "documentary",
+   "name": "Documentary",
+   "fallback": "tt5491994",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.documentary.stumpy01"
+    ],
+    [
+     "series",
+     "tmdb.discover.series.documentary.stumpy01"
+    ]
+   ],
+   "rotate": 7,
+   "recent_years": 3,
+   "pages": 3,
+   "series_max_age": 12,
+   "classic_after": 15,
+   "lead_genres": [
+    "Documentary"
+   ],
+   "skip_genres": [
+    "Animation",
+    "Anime",
+    "Children",
+    "Reality"
+   ]
+  },
+  {
+   "id": "drama",
+   "name": "Drama",
+   "fallback": "tt0111161",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.drama.stumpy01"
+    ],
+    [
+     "series",
+     "tmdb.discover.series.drama.stumpy01"
+    ]
+   ],
+   "rotate": 7,
+   "recent_years": 3,
+   "pages": 3,
+   "series_max_age": 12,
+   "classic_after": 15,
+   "lead_genres": [
+    "Drama"
+   ],
+   "skip_genres": [
+    "Animation",
+    "Anime",
+    "Children",
+    "Documentary",
+    "Reality"
+   ]
+  },
+  {
+   "id": "family",
+   "name": "Family",
+   "fallback": "tt4468740",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.family.stumpy01"
+    ],
+    [
+     "series",
+     "tmdb.discover.series.family.stumpy01"
+    ]
+   ],
+   "rotate": 7,
+   "recent_years": 3,
+   "pages": 3,
+   "series_max_age": 12,
+   "classic_after": 15,
+   "lead_genres": [
+    "Family",
+    "Children"
+   ],
+   "skip_genres": [
+    "Anime",
+    "Documentary",
+    "Reality"
+   ]
+  },
+  {
+   "id": "fantasy",
+   "name": "Fantasy",
+   "fallback": "tt0120737",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.fantasy.stumpy01"
+    ]
+   ],
+   "rotate": 7,
+   "recent_years": 3,
+   "pages": 3,
+   "series_max_age": 12,
+   "classic_after": 15,
+   "lead_genres": [
+    "Fantasy"
+   ],
+   "skip_genres": [
+    "Animation",
+    "Anime",
+    "Children",
+    "Documentary",
+    "Reality"
+   ],
+   "art_kinds": [
+    "movie"
+   ]
+  },
+  {
+   "id": "horror",
+   "name": "Horror",
+   "fallback": "tt0081505",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.horror.stumpy01"
+    ]
+   ],
+   "rotate": 7,
+   "recent_years": 3,
+   "pages": 3,
+   "series_max_age": 12,
+   "classic_after": 15,
+   "lead_genres": [
+    "Horror"
+   ],
+   "skip_genres": [
+    "Animation",
+    "Anime",
+    "Children",
+    "Documentary",
+    "Reality"
+   ]
+  },
+  {
+   "id": "mystery",
+   "name": "Mystery",
+   "fallback": "tt8946378",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.mystery.stumpy01"
+    ],
+    [
+     "series",
+     "tmdb.discover.series.mystery.stumpy01"
+    ]
+   ],
+   "rotate": 7,
+   "recent_years": 3,
+   "pages": 3,
+   "series_max_age": 12,
+   "classic_after": 15,
+   "lead_genres": [
+    "Mystery"
+   ],
+   "skip_genres": [
+    "Animation",
+    "Anime",
+    "Children",
+    "Documentary",
+    "Reality"
+   ]
+  },
+  {
+   "id": "rom-coms",
+   "name": "Rom-Coms",
+   "fallback": "tt0098635",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.rom_coms.stumpy01"
+    ]
+   ],
+   "rotate": 7,
+   "recent_years": 3,
+   "pages": 3,
+   "series_max_age": 12,
+   "classic_after": 15,
+   "need_genres": [
+    "Romance",
+    "Comedy"
+   ],
+   "skip_genres": [
+    "Animation",
+    "Science Fiction",
+    "Fantasy"
+   ]
+  },
+  {
+   "id": "sci-fi",
+   "name": "Sci-Fi",
+   "fallback": "tt1856101",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.sci_fi.stumpy01"
+    ],
+    [
+     "series",
+     "tmdb.discover.series.sci_fi.stumpy01"
+    ]
+   ],
+   "rotate": 7,
+   "recent_years": 3,
+   "pages": 3,
+   "series_max_age": 12,
+   "classic_after": 15,
+   "lead_genres": [
+    "Science Fiction"
+   ],
+   "skip_genres": [
+    "Animation",
+    "Anime",
+    "Children",
+    "Documentary",
+    "Reality"
+   ],
+   "art_kinds": [
+    "movie"
+   ]
+  },
+  {
+   "id": "thriller",
+   "name": "Thriller",
+   "fallback": "tt0102926",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.thriller.stumpy01"
+    ]
+   ],
+   "rotate": 7,
+   "recent_years": 3,
+   "pages": 3,
+   "series_max_age": 12,
+   "classic_after": 15,
+   "lead_genres": [
+    "Thriller"
+   ],
+   "skip_genres": [
+    "Animation",
+    "Anime",
+    "Children",
+    "Documentary",
+    "Reality"
+   ]
+  },
+  {
+   "id": "christmas",
+   "name": "Christmas",
+   "fallback": "tt0099785",
+   "lists": [
+    [
+     "movie",
+     "mdblist.248075"
+    ]
+   ],
+   "pool": [
+    [
+     "tt0099785",
+     "Home Alone"
+    ],
+    [
+     "tt0097958",
+     "National Lampoon's Christmas Vacation"
+    ],
+    [
+     "tt0338348",
+     "The Polar Express"
+    ],
+    [
+     "tt0170016",
+     "How the Grinch Stole Christmas"
+    ],
+    [
+     "tt0095016",
+     "Die Hard"
+    ],
+    [
+     "tt0096061",
+     "Scrooged"
+    ],
+    [
+     "tt12003946",
+     "Violent Night"
+    ],
+    [
+     "tt14948432",
+     "Red One"
+    ],
+    [
+     "tt0104940",
+     "The Muppet Christmas Carol"
+    ],
+    [
+     "tt0104431",
+     "Home Alone 2: Lost in New York"
+    ]
+   ]
+  },
+  {
+   "id": "valentines-day",
+   "name": "Valentine's Day",
+   "fallback": "tt3783958",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.valentine_s_day.stumpy01"
+    ]
+   ],
+   "pool": [
+    [
+     "tt0034583",
+     "Casablanca"
+    ],
+    [
+     "tt0414387",
+     "Pride & Prejudice"
+    ],
+    [
+     "tt0112471",
+     "Before Sunrise"
+    ],
+    [
+     "tt5726616",
+     "Call Me by Your Name"
+    ],
+    [
+     "tt3783958",
+     "La La Land"
+    ],
+    [
+     "tt0332280",
+     "The Notebook"
+    ],
+    [
+     "tt0098635",
+     "When Harry Met Sally..."
+    ],
+    [
+     "tt3104988",
+     "Crazy Rich Asians"
+    ],
+    [
+     "tt2194499",
+     "About Time"
+    ]
+   ]
+  },
+  {
+   "id": "summer-blockbusters",
+   "name": "Summer Blockbusters",
+   "fallback": "tt0073195",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.summer_blockbusters.stumpy01"
+    ]
+   ],
+   "pool": [
+    [
+     "tt0073195",
+     "Jaws"
+    ],
+    [
+     "tt1745960",
+     "Top Gun: Maverick"
+    ],
+    [
+     "tt0107290",
+     "Jurassic Park"
+    ],
+    [
+     "tt0116629",
+     "Independence Day"
+    ],
+    [
+     "tt0103064",
+     "Terminator 2: Judgment Day"
+    ],
+    [
+     "tt0088763",
+     "Back to the Future"
+    ],
+    [
+     "tt3606756",
+     "Incredibles 2"
+    ],
+    [
+     "tt1517268",
+     "Barbie"
+    ],
+    [
+     "tt4154796",
+     "Avengers: Endgame"
+    ],
+    [
+     "tt1300854",
+     "Iron Man 3"
+    ],
+    [
+     "tt0082971",
+     "Raiders of the Lost Ark"
+    ]
+   ]
+  },
+  {
+   "id": "halloween",
+   "name": "Halloween",
+   "fallback": "tt0107688",
+   "lists": [
+    [
+     "movie",
+     "mdblist.41422"
+    ]
+   ],
+   "pool": [
+    [
+     "tt0107120",
+     "Hocus Pocus"
+    ],
+    [
+     "tt0107688",
+     "The Nightmare Before Christmas"
+    ],
+    [
+     "tt0087332",
+     "Ghostbusters"
+    ],
+    [
+     "tt0100944",
+     "The Witches"
+    ],
+    [
+     "tt0327597",
+     "Coraline"
+    ],
+    [
+     "tt0060550",
+     "It's the Great Pumpkin, Charlie Brown"
+    ],
+    [
+     "tt0862856",
+     "Trick 'r Treat"
+    ],
+    [
+     "tt1396484",
+     "It"
+    ],
+    [
+     "tt0121164",
+     "Corpse Bride"
+    ],
+    [
+     "tt0094721",
+     "Beetlejuice"
+    ]
+   ]
+  },
+  {
+   "id": "thanksgiving",
+   "name": "Thanksgiving",
+   "fallback": "tt0093748",
+   "lists": [
+    [
+     "movie",
+     "mdblist.7943"
+    ]
+   ],
+   "pool": [
+    [
+     "tt0093748",
+     "Planes, Trains & Automobiles"
+    ],
+    [
+     "tt1621039",
+     "Free Birds"
+    ],
+    [
+     "tt0113321",
+     "Home for the Holidays"
+    ],
+    [
+     "tt8946378",
+     "Knives Out"
+    ],
+    [
+     "tt0106220",
+     "Addams Family Values"
+    ],
+    [
+     "tt0120169",
+     "Soul Food"
+    ],
+    [
+     "tt0091167",
+     "Hannah and Her Sisters"
+    ],
+    [
+     "tt0105323",
+     "Scent of a Woman"
+    ]
+   ]
+  }
+ ]
+}
