@@ -75,10 +75,23 @@ FOREIGN_RATING = 7.5  # a non-English title only as a backup, and only this good
 TOO_BRIGHT = 0.72  # mostly white: no fade keeps the name readable
 TOO_BLANK = 0.40  # this share is plain bright space (a poster-style backdrop such as Crime 101)
 ART_CONTRAST = 3.0  # large lettering with a shadow: the 3:1 large-text bar, under the letters
-FOCUS_CONTRAST = 3.0  # the focus title has a shadow and sits on a plain dark fade
+FOCUS_CONTRAST = 4.0  # coloured title art against the dark fade: navy (Inception) reads dim
 FOCUS_GROUND = 24  # the TV app's dark hero fade, where the focus title sits
 TOO_DARK = 0.08  # nearly black: reads as an empty card even with the name on it
 LOGO_TOO_DARK = 0.14  # a logo alone on a very dark picture reads as an empty card
+# the TV app draws the focus title over the left of the big backdrop: a bright patch there
+# (a white skyline, a sunset sky, a pale meadow) swallows the white lettering
+TITLE_AREA = (0.0, 0.40, 0.50, 0.93)  # left, top, right, bottom, as shares of the picture
+TITLE_AREA_BRIGHT = 0.48  # average brightness there
+TITLE_AREA_WHITE = 0.30  # or this share of it near white
+TITLE_AREA_BUSY = (0.42, 60)  # or fairly bright and busy (zebra stripes behind discovery+)
+MIN_STROKE = 4.0  # title art's average stroke on the card, in pixels: script and hairline type
+# (Give Me Some Sugah, Sweetpea, Werwulf's blackletter) blurs into a smudge from the couch
+DARK_ART = 3.6  # one-colour art darker than this against the dark fade (John Wick's red) goes white
+PLATE = 0.85  # title art filling more of its box than this is a sign or a block, not letters
+HAZE = 0.6  # title art with more than this share half see-through is haze or glow
+FOCUS_SHAPE = 5.1  # every focus title is padded to this width per height (Popular This Week)
+REGION = "US"  # where the service lists come from, for checking what each service includes
 FETCH_SECONDS = 15
 RUN_SECONDS = 9 * 60  # the workflow is stopped at 15 minutes; leave time to publish
 MAX_BYTES = 15_000_000
@@ -378,14 +391,14 @@ def tmdb_backdrops(
         and TMDB_PATH.fullmatch(g["file_path"])
     ]
     logos.sort(key=lambda g: (g.get("vote_average") or 0, g.get("vote_count") or 0))
-    TMDB_LOGOS[imdb] = f"https://image.tmdb.org/t/p/w500{logos[-1]['file_path']}" if logos else ""
+    TMDB_LOGOS[imdb] = [f"https://image.tmdb.org/t/p/w500{g['file_path']}" for g in logos[::-1]]
+    TMDB_IDS[imdb] = (kind, match["id"])
     extra: list[str] = []
     if fanart := fanart_key():
         # fanart.tv first: hand-picked art, its backgrounds never carry text or logos
-        backgrounds, logo = fanart_art(imdb, kind, match["id"], fanart, key)
+        backgrounds, fan_logos = fanart_art(imdb, kind, match["id"], fanart, key)
         extra = backgrounds
-        if logo:
-            TMDB_LOGOS[imdb] = logo
+        TMDB_LOGOS[imdb] = fan_logos + TMDB_LOGOS[imdb]
     backdrops = [
         b
         for b in images.get("backdrops") or []
@@ -444,9 +457,9 @@ def fanart_get(path: str, key: str) -> dict | None:
 
 def fanart_art(
     imdb: str, kind: str, tmdb_id: int, key: str, tmdb: str
-) -> tuple[list[str], str | None]:
-    """fanart.tv's textless backgrounds (most liked first) and its best English title logo for
-    one title. Shows are filed by TVDB id, which TMDB supplies."""
+) -> tuple[list[str], list[str]]:
+    """fanart.tv's textless backgrounds and its English title logos for one title, most liked
+    first. Shows are filed by TVDB id, which TMDB supplies."""
     try:
         if kind == "movie":
             found = fanart_get(f"movies/{imdb}", key)
@@ -460,7 +473,7 @@ def fanart_art(
         else:
             tvdb = tmdb_get(f"tv/{tmdb_id}/external_ids", tmdb).get("tvdb_id")
             if not isinstance(tvdb, int):
-                return [], None
+                return [], []
             found = fanart_get(f"tv/{tvdb}", key)
             back_types, logo_types = (
                 ("showbackground", "show4kbackground"),
@@ -470,9 +483,9 @@ def fanart_art(
                 ),
             )
     except (*FETCH_ERRORS, json.JSONDecodeError):
-        return [], None
+        return [], []
     if not found:
-        return [], None
+        return [], []
     entry: dict = found
 
     def ranked(kinds: tuple[str, ...], english: bool) -> list[str]:
@@ -489,11 +502,34 @@ def fanart_art(
         images.sort(key=lambda i: int(i["likes"]) if str(i.get("likes")).isdigit() else 0)
         return [i["url"] for i in reversed(images)]
 
-    logos = ranked(logo_types, english=True)
-    return ranked(back_types, english=False), (logos[0] if logos else None)
+    return ranked(back_types, english=False), ranked(logo_types, english=True)
 
 
-TMDB_LOGOS: dict[str, str] = {}  # IMDb id: TMDB's English title art ("" for none)
+TMDB_LOGOS: dict[str, list[str]] = {}  # IMDb id: its English title art, best first (or none)
+TMDB_IDS: dict[str, tuple[str, int]] = {}  # IMDb id: TMDB's kind and id
+TMDB_SERVICES: dict[str, set[int] | None] = {}  # IMDb id: the services that include it
+
+
+def on_service(imdb: str, providers: list[int], key: str) -> bool | None:
+    """Whether a service's subscription includes the title, by TMDB's (JustWatch's) list for
+    the region; None when unknown. The service lists also take a title the service only rents,
+    or gives one free episode of (Stick, an Apple TV show, on Prime Video)."""
+    if imdb not in TMDB_SERVICES:
+        TMDB_SERVICES[imdb] = None
+        if imdb in TMDB_IDS:
+            kind, tmdb_id = TMDB_IDS[imdb]
+            try:
+                found = tmdb_get(f"{kind}/{tmdb_id}/watch/providers", key)
+                offers = (found.get("results") or {}).get(REGION) or {}
+                TMDB_SERVICES[imdb] = {
+                    p["provider_id"]
+                    for p in offers.get("flatrate") or []
+                    if isinstance(p, dict) and isinstance(p.get("provider_id"), int)
+                }
+            except (*FETCH_ERRORS, json.JSONDecodeError, AttributeError):
+                pass
+    services = TMDB_SERVICES[imdb]
+    return None if services is None else bool(services & set(providers))
 
 
 def display(name: str) -> str:
@@ -577,6 +613,37 @@ def framed(image) -> bool:
     return False
 
 
+def title_area_bright(image) -> bool:
+    """True when the part of the picture under the TV app's focus title is bright."""
+    from PIL import ImageStat
+
+    w, h = image.size
+    left, top, right, bottom = TITLE_AREA
+    area = image.convert("L").crop(
+        (round(w * left), round(h * top), round(w * right), round(h * bottom))
+    )
+    counts = area.histogram()
+    white = sum(counts[180:]) / max(1, sum(counts))
+    stat = ImageStat.Stat(area)
+    light = stat.mean[0] / 255
+    busy = light > TITLE_AREA_BUSY[0] and stat.stddev[0] > TITLE_AREA_BUSY[1]
+    return light > TITLE_AREA_BRIGHT or white > TITLE_AREA_WHITE or busy
+
+
+def boxed(image) -> bool:
+    """True for a small picture set in the middle of flat bars (a framed Beetlejuice portrait
+    on black): the outer fifths on both sides are one flat tone, so the card looks empty."""
+    from PIL import ImageOps, ImageStat
+
+    grey = ImageOps.fit(image.convert("L"), CARD_SIZE)
+    w, h = CARD_SIZE
+    side = round(w * 0.225)
+    flat = [ImageStat.Stat(grey.crop(box)).stddev[0] < 10 for box in
+            ((0, 0, side, h), (w - side, 0, w, h))]  # fmt: skip
+    middle = ImageStat.Stat(grey.crop((side, 0, w - side, h))).stddev[0]
+    return all(flat) and middle > 25
+
+
 def luminance(value: float) -> float:
     """Relative luminance of a grey level, as used for contrast ratios."""
     v = value / 255
@@ -609,10 +676,27 @@ def open_art(data: bytes | None):
     # a hairline or a speck is not a title
     if ink < 0.04 or art.width < 40 or art.height < 12:
         return None
-    # grey, silver or black lettering (Gone Girl, Avengers) reads faint on a dark picture:
-    # make it white; coloured art keeps its colours
     solid = art.getchannel("A").point(lambda a: 255 if a > 128 else 0)
-    if solid.getbbox() and ImageStat.Stat(art.convert("HSV").getchannel("S"), solid).mean[0] < 40:
+    if not solid.getbbox():
+        return art
+    # a plate (lettering printed on a sign, as one Beetlejuice logo is) fills its whole box;
+    # letters never do
+    if ImageStat.Stat(solid).mean[0] / 255 > PLATE:
+        return None
+    # mostly see-through: a cloud or glow behind the letters (Gone Girl, John Wick's neon)
+    # turns to haze over a picture
+    alpha = art.getchannel("A").histogram()
+    if sum(alpha[31:220]) > HAZE * sum(alpha[31:]):
+        return None
+    # lettering in one even tone only (dark letters on a light sign would become a blob):
+    # grey, silver or black (Gone Girl, Avengers) reads faint on a dark picture, and so does
+    # dark art in one colour (John Wick's deep red); make it white. Coloured art keeps its
+    # colours
+    level = ImageStat.Stat(art.convert("L"), solid)
+    even = level.stddev[0] < 50
+    grey = ImageStat.Stat(art.convert("HSV").getchannel("S"), solid).mean[0] < 40
+    dark = contrast(level.mean[0], FOCUS_GROUND) < DARK_ART
+    if even and (grey or dark):
         white = Image.new("RGBA", art.size, (255, 255, 255, 0))
         white.putalpha(art.getchannel("A"))
         art = white
@@ -683,6 +767,35 @@ def biggest_line(art) -> int:
     return best
 
 
+def stroke(art) -> float:
+    """The lettering's average stroke width in pixels: twice the ink over its outline."""
+    from PIL import ImageChops, ImageFilter, ImageStat
+
+    mask = art.getchannel("A").point(lambda a: 255 if a > 128 else 0)
+    ink = ImageStat.Stat(mask).sum[0] / 255
+    edge = ImageStat.Stat(ImageChops.subtract(mask, mask.filter(ImageFilter.MinFilter(3))))
+    return 2 * ink / max(1.0, edge.sum[0] / 255)
+
+
+def legible(art, w: int, h: int) -> bool:
+    """Title art as drawn on the card is big and bold enough to read from the couch: not a
+    small emblem (Jurassic Park's badge), not thin lines, not script or hairline type."""
+    big_enough = art.height >= h * 0.075 and art.width >= w * 0.15
+    readable = biggest_line(art) >= h * 0.06  # 32px lines on the card
+    return big_enough and readable and stroke(art) >= MIN_STROKE
+
+
+def card_art(art, w: int, h: int, cap: float):
+    """Title art at its size on the card, under a card name whose capitals are cap tall."""
+    art = size_art(art, w, h)
+    # the film's lettering stays clearly smaller than the card's name (Fjord over Drama)
+    line = biggest_line(art)
+    if line > cap * 0.85:
+        shrink = cap * 0.85 / line
+        art = fit_art(art, art.width * shrink, art.height * shrink)
+    return art
+
+
 def size_art(art, w: int, h: int):
     """Title art scaled until it touches one side of a fixed wide box, 30% of the card's width
     by 17% of its height (about 3.1:1), as Apple TV and Max size title treatments: a wide logo
@@ -722,18 +835,11 @@ def letter(image, name: str, logo: str | None = None, art_data: bytes | None = N
     # the film's own title art, small, above the card's name; the name stays the big label
     art = open_art(art_data)
     if art is not None:
-        art = size_art(art, w, h)
         cap = font.getbbox("H", anchor="ls")[1]  # negative: cap height above the baseline
-        # the film's lettering stays clearly smaller than the card's name (Fjord over Drama)
-        line = biggest_line(art)
-        if line > -cap * 0.85:
-            shrink = -cap * 0.85 / line
-            art = fit_art(art, art.width * shrink, art.height * shrink)
+        art = card_art(art, w, h, -cap)
         x, y = pad, baseline + cap - round(h * 0.06) - art.height
-        # too small to read from the couch (thin or stacked lettering) is left off
-        big_enough = art.height >= h * 0.075 and art.width >= w * 0.15
-        readable = biggest_line(art) >= h * 0.05  # 27px lines on the card, still legible small
-        if big_enough and readable and y > h * 0.2 and stands_out(card, art, x, y):
+        # too small, thin or fancy to read from the couch is left off
+        if legible(art, w, h) and y > h * 0.2 and stands_out(card, art, x, y):
             from PIL import ImageFilter
 
             shadow = Image.new("RGBA", (art.width + 40, art.height + 40))
@@ -799,54 +905,58 @@ def names_a_genre(title: str) -> bool:
 
 
 def title_logo(name: str, logo: str | None = None, art_data: bytes | None = None) -> bytes:
-    """The TV app's focus title, on a clear background: a service's logo; or the card's name big
-    with the film's own title art small above it (left off when it would not read)."""
-    from PIL import Image, ImageDraw, ImageFilter
+    """The TV app's focus title, on a clear background: the card's name big, on one line, with
+    the film's own title art small above it (left off when it would not read), or a service's
+    logo in the name's place. Every one comes out the same size, so the app, which fits the
+    picture into its title box, draws every name and logo at one size."""
+    from PIL import Image, ImageDraw, ImageFilter, ImageStat
 
     art = None if logo else open_art(art_data)
     if art is not None and not focus_ready(art):
         art = None  # dark title art (The Odyssey, Hocus Pocus) vanishes on the dark hero fade
+    font = title_font("H", 4000, round(LOGO_HEIGHT / 0.15 * 0.75))
+    ascent, descent = font.getmetrics()
+    top = font.getbbox("H")[1]  # from the top of the line to the top of the capitals
+    cap = ascent - top
+    # the name's line runs from the top of its capitals to the lowest descender; the art's row
+    # above it is kept even when empty, so the name sits at the same size and place on every card
+    band = ascent + descent - top
+    row, gap = round(font.size * 0.62), round(font.size * 0.16)
+    height = row + gap + band
+    width = round(height * FOCUS_SHAPE)
+    mark = Image.new("RGBA", (width, height))
     if logo:
-        mark = service_logo(logo, 1600, 900)
+        # every logo covers the same area as a wordmark about as tall as the names' capitals
+        # (so a stacked HBO Max or a round Disney+ isn't tiny next to Netflix), sitting on the
+        # names' baseline
+        with Image.open(LOGOS / logo) as opened:
+            sign = opened.convert("RGBA")
+        sign = sign.crop(sign.getchannel("A").getbbox() or (0, 0, 1, 1))
+        # sized halfway between equal outline area and equal ink, like the service tiles, so a
+        # light script logo (Paramount+, discovery+) isn't half the weight of a dense one
+        area = (cap * 1.25) ** 2 * 3.6
+        ink = ImageStat.Stat(sign.getchannel("A")).sum[0] / 255
+        by_area = (area / (sign.width * sign.height)) ** 0.5
+        by_ink = (area * 0.45 / max(1.0, ink)) ** 0.5
+        scale = max((by_area * by_ink) ** 0.5, cap * 0.8 / sign.height)
+        scale = min(scale, width * 0.5 / sign.width, (row + gap + cap) / sign.height)
+        sign = fit_art(sign, sign.width * scale, sign.height * scale)
+        mark.alpha_composite(sign, (0, row + gap + cap - sign.height))
     else:
-        font = title_font(name, 4000, round(LOGO_HEIGHT / 0.15 * 0.75))
         text = display(name)
-        words = text.split(" ")
-        if len(text) > 12 and len(words) > 1:
-            # a long name on two lines, so the app's title box doesn't shrink it to a sliver
-            cut = min(
-                range(1, len(words)),
-                key=lambda i: abs(len(" ".join(words[:i])) - len(" ".join(words[i:]))),
-            )
-            lines = [" ".join(words[:cut]), " ".join(words[cut:])]
-        else:
-            lines = [text]
-        step = round(font.size * 1.02)
-        width = max(round(font.getlength(line)) for line in lines)
-        ascent, descent = font.getmetrics()
-        named = Image.new("RGBA", (width + 8, step * (len(lines) - 1) + ascent + descent))
-        draw = ImageDraw.Draw(named)
-        for i, line in enumerate(lines):
-            draw.text((0, i * step), line, font=font, fill=(255, 255, 255, 255))
-        # trim the sides to the letters, but top and bottom by the font (cap top to the lowest
-        # descender), so every one-line name is the same height whatever its letters
-        box = named.getchannel("A").getbbox() or (0, 0, 1, 1)
-        named = named.crop((box[0], font.getbbox("H")[1], box[2], named.height))
-        # the card's name is the big label (owner's pick, Dec 25); the film's own title art sits
-        # small above it, as on the card. Its row is kept even when empty, so the name comes out
-        # the same size and place on every card
-        row, gap = round(font.size * 0.62), round(font.size * 0.16)
-        mark = Image.new("RGBA", (named.width, row + gap + named.height))
+        # one line always (owner's call, Dec 25); only a name too long for the box gets smaller
+        size = font.size
+        while font.getlength(text) > width and size > 40:
+            size -= 4
+            font = ImageFont_for(size)
+        left = font.getbbox(text)[0]
+        baseline = row + gap + cap
+        ImageDraw.Draw(mark).text(
+            (-left, baseline), text, font=font, fill=(255, 255, 255, 255), anchor="ls"
+        )
         if art is not None:
-            art = fit_art(art, named.width * 0.8, row)
+            art = fit_art(art, max(font.getlength(text) * 0.8, width * 0.35), row)
             mark.alpha_composite(art, (0, row - art.height))
-        mark.alpha_composite(named, (0, row + gap))
-        if len(lines) == 1 and mark.width < mark.height * 4.4:
-            # the app fits the title into a wide box: pad every one-line name on the right to
-            # the shape of the widest (New Releases), so all come out at the same letter size
-            wide = Image.new("RGBA", (round(mark.height * 4.4), mark.height))
-            wide.alpha_composite(mark)
-            mark = wide
     pad = 24
     out = Image.new("RGBA", (mark.width + 2 * pad, mark.height + 2 * pad))
     # a soft shadow so the title reads on a bright backdrop
@@ -886,10 +996,14 @@ def render(
         raise ValueError("too bright: mostly plain white space")
     if framed(fitted):
         raise ValueError("too bright: a plain white band along an edge")
+    if boxed(fitted):
+        raise ValueError("a small picture between flat bars")
     if light < TOO_DARK:
         raise ValueError("too dark")
     if logo and not tile and light < LOGO_TOO_DARK:
         raise ValueError("too dark for a logo")
+    if title_area_bright(fitted):
+        raise ValueError("too bright where the focus title sits")
     hero = ImageOps.fit(source, HERO_SIZE, Image.Resampling.LANCZOS)
     card = service_tile(logo, tile) if logo and tile else letter(fitted, name, logo, art)
     if shown is not None:
@@ -906,21 +1020,49 @@ def save(out: Path, card: dict, pictures: tuple[bytes, bytes]) -> None:
         (out / folder / f"{card['id']}.jpg").write_bytes(data)
 
 
-def title_art(imdb: str | None, link: str | None = None, english_title: bool = True):
-    """The film's own title art, or None; a card is fine without it. The list's own link first
-    (the addon asks for English art); Metahub's has no language, so only for English titles
-    (it gave "Los Dinosaurios" for an English documentary)."""
-    urls = [link] if isinstance(link, str) and LOGO_LINK.fullmatch(link) else []
+def usable_art(art, name: str = "Drama") -> bool:
+    """Title art that will read both on the card (at its drawn size, under this card name) and
+    as the focus title."""
+    font = title_font(name, *CARD_SIZE)
+    cap = -font.getbbox("H", anchor="ls")[1]
+    return focus_ready(art) and legible(card_art(art, *CARD_SIZE, cap), *CARD_SIZE)
+
+
+ART_SKIP: set[str] = set()  # title art links never used (cards.json "art_skip")
+ART_CACHE: dict[tuple, bytes | None] = {}  # one run's answers, so a second try fetches nothing
+
+
+def title_art(
+    imdb: str | None,
+    link: str | list[str] | None = None,
+    english_title: bool = True,
+    name: str = "Drama",
+) -> bytes | None:
+    """The film's own title art, or None; a card is fine without it. The first of its links
+    that reads at card size (fanart.tv and TMDB offer several: Jurassic Park's small badge,
+    then its wide lettering). The list's own link first (the addon asks for English art);
+    Metahub's has no language, so only for English titles (it gave "Los Dinosaurios" for an
+    English documentary)."""
+    links = link if isinstance(link, list) else [link]
+    urls = [
+        u for u in links if isinstance(u, str) and LOGO_LINK.fullmatch(u) and u not in ART_SKIP
+    ][:6]
     if english_title and imdb and IMDB_ID.fullmatch(imdb):
         urls.append(METAHUB_LOGO.format(imdb))
+    cached = (tuple(urls), name)
+    if cached in ART_CACHE:
+        return ART_CACHE[cached]
+    ART_CACHE[cached] = None
     for url in urls:
         try:
             data = fetch(url)
         except FETCH_ERRORS:
             continue
-        if open_art(data) is not None:
-            return data
-    return None
+        art = open_art(data)
+        if art is not None and usable_art(art, name):
+            ART_CACHE[cached] = data
+            break
+    return ART_CACHE[cached]
 
 
 def draw_from(
@@ -950,12 +1092,12 @@ def draw_from(
             if imdb in TMDB_LOGOS:  # TMDB answered: its English art or none
                 plain = meta is None or english(meta)
                 if plain and not names_a_genre(str((meta or {}).get("name", ""))):
-                    art = title_art(imdb, TMDB_LOGOS[imdb] or None, english_title=False)
+                    art = title_art(imdb, TMDB_LOGOS[imdb], False, card["name"])
             elif meta is None:  # a hand-picked season title: English classics
-                art = title_art(imdb)
+                art = title_art(imdb, name=card["name"])
             elif english(meta) and not names_a_genre(str(meta.get("name", ""))):
                 # a foreign film's art may come in its own script (以他人之名 on Now at Home)
-                art = title_art(imdb, meta.get("logo"))
+                art = title_art(imdb, meta.get("logo"), name=card["name"])
             # the card and its focus title agree: art that won't read on focus stays off both
             opened = open_art(art)
             if opened is None or not focus_ready(opened):
@@ -1001,7 +1143,7 @@ def poster_urls(meta: dict) -> list[str]:
 
 
 # raise when the cards' drawing or picture sources change, so every card redraws on the next run
-ART_DESIGN = "2026-12-25-fanart"  # fanart.tv art, boxed title art, card-name focus titles
+ART_DESIGN = "2026-12-25-legible"  # one-line focus names, bold title art only, title area kept dark
 TILE_STYLE = "b"  # raise when the tile design changes: b = number beside the poster (Dec 25)
 
 
@@ -1196,6 +1338,16 @@ def top_ten(
     return problems, failed
 
 
+def backdrops_of(imdb: str, kind: str = "movie") -> list[str]:
+    """A hand-picked title's backdrops (a season film or a card's fallback): with a TMDB key,
+    its clean fanart.tv and TMDB ones first, then Metahub's, whose one picture is often bright
+    where the focus title sits."""
+    urls = [METAHUB.format(imdb)]
+    if key := tmdb_key():
+        urls = tmdb_backdrops({"imdb_id": imdb, "type": kind}, key)[0] + urls
+    return urls
+
+
 def check_files(cards: list[dict]) -> None:
     """Every file the drawing needs is here, before anything is fetched."""
     needed = [FONT] + [LOGOS / c["logo"] for c in cards if c.get("logo")]
@@ -1212,6 +1364,7 @@ def run(
     skip: list[str] | None = None,
     top10_skip: list[str] | None = None,
     deadline: float | None = None,
+    art_skip: list[str] | None = None,
     top10: list[dict] | None = None,
     site: str = "",
 ) -> tuple[dict, list[str], bool]:
@@ -1240,16 +1393,24 @@ def run(
     FANART_CALLS.update(tried=0, answered=0)
     FANART_HEADER["name"] = "api-key"
     TMDB_LOGOS.clear()
+    TMDB_IDS.clear()
+    TMDB_SERVICES.clear()
+    ART_CACHE.clear()
+    ART_SKIP.clear()
+    ART_SKIP.update(art_skip or [])
     used: set[str] = set(skip or [])
     franchises: set[str] = set()
+    # the numbered rows' titles and franchises: off every card but What's New (owner's call,
+    # Dec 25: a new release there may also be in the top 10)
+    top_used: set[str] = set()
+    top_keys: set[str] = set()
     if top10:
-        # the numbered rows first; their titles stay off the other cards
         found, failed = top_ten(top10, base, out, site, deadline, set(top10_skip or []))
         problems += found
         # and their franchises: no Home Alone 2 on Comedy while Home Alone is No. 4
         for meta in top10_metas(out, top10):
-            used.add(meta.get("id", ""))
-            franchises |= franchise({"name": meta.get("name", "")})
+            top_used.add(meta.get("id", ""))
+            top_keys |= franchise({"name": meta.get("name", "")})
         last = history.setdefault("_top10", today)  # the last day both charts were read
         if not failed:
             history["_top10"] = today
@@ -1305,11 +1466,16 @@ def run(
     # and their franchises, so a card that changes mid-day can't take a sequel of another card's
     held_franchises = {cid: franchise({"name": previous[cid].get("title", "")}) for cid in held}
 
+    def off_limits(card: dict) -> tuple[set[str], set[str]]:
+        """The top 10's titles and franchises, unless this card may share them."""
+        return (set(), set()) if card.get("top10_ok") else (top_used, top_keys)
+
     def keep(card: dict, titles: list[dict]) -> bool:
         """Keep today's title on this card, if it still belongs there."""
         cid = card["id"]
         imdb = held.get(cid)
-        if not imdb or imdb in used:
+        top_ids, top_franchises = off_limits(card)
+        if not imdb or imdb in used or imdb in top_ids:
             return False
         if card.get("pool"):
             name = next((n for i, n in card["pool"] if i == imdb), "")
@@ -1320,7 +1486,7 @@ def run(
             if imdb not in found:
                 return False
             meta = found[imdb]
-        if franchise(meta) & franchises:
+        if franchise(meta) & (franchises | top_franchises):
             return False
         picks[cid] = previous[cid]
         franchises.update(franchise(meta))
@@ -1336,8 +1502,11 @@ def run(
         # nor the same franchise this card showed lately (no two Mission: Impossible days running)
         own = {k for n in past.get("names", [])[:window] for k in franchise({"name": n})}
         own |= {k for keys in past.get("keys", [])[:window] for k in keys}
-        others = used | {i for c, i in held.items() if c != cid}
-        blocked = franchises.union(*(f for c, f in held_franchises.items() if c != cid))
+        top_ids, top_franchises = off_limits(card)
+        others = used | top_ids | {i for c, i in held.items() if c != cid}
+        blocked = franchises.union(
+            top_franchises, *(f for c, f in held_franchises.items() if c != cid)
+        )
         done = False
         if time.monotonic() > deadline:
             pass
@@ -1348,17 +1517,20 @@ def run(
             pool = card["pool"]
             start = (today // SEASON_DAYS) % len(pool)
             key = tmdb_key()
-            for imdb, name in pool[start:] + pool[:start]:
-                if imdb in others or franchise({"name": name}) & blocked:
-                    continue
-                urls = [METAHUB.format(imdb)]
-                if key:
-                    # hand-picked, so always shown: a clean TMDB backdrop first if there is one
-                    urls = tmdb_backdrops({"imdb_id": imdb, "type": "movie"}, key)[0] + urls
-                if draw_from(out, card, urls, deadline, imdb):
-                    picks[cid] = {"imdb": imdb, "title": name, "kind": "pool"}
-                    franchises |= franchise({"name": name})
-                    done = True
+            pictures: dict[str, list[str]] = {}
+            # the next film whose title art shows, like the other cards; any film if none does
+            for need_art in (True, False):
+                for imdb, name in pool[start:] + pool[:start]:
+                    if imdb in others or franchise({"name": name}) & blocked:
+                        continue
+                    if imdb not in pictures:
+                        pictures[imdb] = backdrops_of(imdb)  # hand-picked, so always shown
+                    if draw_from(out, card, pictures[imdb], deadline, imdb, need_art=need_art):
+                        picks[cid] = {"imdb": imdb, "title": name, "kind": "pool"}
+                        franchises |= franchise({"name": name})
+                        done = True
+                        break
+                if done:
                     break
         else:
             kinds = set(card.get("art_kinds") or ["movie", "series"])
@@ -1415,6 +1587,12 @@ def run(
                             if not best:
                                 continue
                             urls = best
+                        # only rented there, or one free episode: not that service's show
+                        if (
+                            card.get("providers")
+                            and on_service(imdb, card["providers"], key) is False
+                        ):
+                            continue
                     if draw_from(out, card, urls, deadline, imdb, meta, need_art=need_art):
                         picks[cid] = {
                             "imdb": imdb,
@@ -1449,7 +1627,7 @@ def run(
             problems.append(f"{cid}: kept yesterday's picture ({stale} days old)")
             serious |= stale >= 2
             continue
-        if draw_from(out, card, [METAHUB.format(card["fallback"])], imdb=card["fallback"]):
+        if draw_from(out, card, backdrops_of(card["fallback"]), imdb=card["fallback"]):
             picks[cid] = {"imdb": card["fallback"], "title": "", "kind": "fallback"}
             used.add(card["fallback"])
             # a card on its fallback counts as failing since its last real pick, so a card
@@ -1569,6 +1747,7 @@ def main() -> int:
         base,
         skip=config.get("skip"),
         top10_skip=config.get("top10_skip"),
+        art_skip=config.get("art_skip"),
         top10=config.get("top10"),
         site=config.get("site", ""),
     )
