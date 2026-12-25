@@ -1011,7 +1011,12 @@ def top10_ids(out: Path, entries: list[dict]) -> set[str]:
 
 
 def top_ten(
-    entries: list[dict], base: str | None, out: Path, site: str, deadline: float
+    entries: list[dict],
+    base: str | None,
+    out: Path,
+    site: str,
+    deadline: float,
+    skip: set[str] | None = None,
 ) -> tuple[list[str], bool]:
     """Write the top 10 catalogs and their numbered tiles. Returns the problems met and whether
     any chart failed. A chart that can't be read keeps yesterday's catalog."""
@@ -1040,6 +1045,10 @@ def top_ten(
         for meta in metas:
             imdb = imdb_of(meta) if isinstance(meta, dict) else None
             if not imdb or not meta.get("name") or imdb in {i["id"] for i in items}:
+                continue
+            if imdb in (skip or set()):
+                # a known wrong match (the chart put The Story of Film, 2011, at No. 4 in shows
+                # on Dec 25, 2026, most likely for The Odyssey): the next title takes its rank
                 continue
             rank = len(items) + 1
             name = f"{cid}-{rank}-{imdb}.jpg"  # a new title or rank is a new link
@@ -1120,7 +1129,7 @@ def run(
     franchises: set[str] = set()
     if top10:
         # the numbered rows first; their titles stay off the other cards
-        found, failed = top_ten(top10, base, out, site, deadline)
+        found, failed = top_ten(top10, base, out, site, deadline, set(skip or []))
         problems += found
         # and their franchises: no Home Alone 2 on Comedy while Home Alone is No. 4
         for meta in top10_metas(out, top10):
