@@ -1047,8 +1047,9 @@ def top_ten(
             if not imdb or not meta.get("name") or imdb in {i["id"] for i in items}:
                 continue
             if imdb in (skip or set()):
-                # a known wrong match (the chart put The Story of Film, 2011, at No. 4 in shows
-                # on Dec 25, 2026, most likely for The Odyssey): the next title takes its rank
+                # a title the chart lists by mistake (The Story of Film, 2011, at No. 4 in shows
+                # on Dec 25, 2026): the next title takes its rank. The card SKIP list is about
+                # backdrops, so it does not apply here (Nocturne's poster is fine)
                 continue
             rank = len(items) + 1
             name = f"{cid}-{rank}-{imdb}.jpg"  # a new title or rank is a new link
@@ -1098,6 +1099,7 @@ def run(
     base: str | None,
     today: int | None = None,
     skip: list[str] | None = None,
+    top10_skip: list[str] | None = None,
     deadline: float | None = None,
     top10: list[dict] | None = None,
     site: str = "",
@@ -1129,7 +1131,7 @@ def run(
     franchises: set[str] = set()
     if top10:
         # the numbered rows first; their titles stay off the other cards
-        found, failed = top_ten(top10, base, out, site, deadline, set(skip or []))
+        found, failed = top_ten(top10, base, out, site, deadline, set(top10_skip or []))
         problems += found
         # and their franchises: no Home Alone 2 on Comedy while Home Alone is No. 4
         for meta in top10_metas(out, top10):
@@ -1436,6 +1438,7 @@ def main() -> int:
         out,
         base,
         skip=config.get("skip"),
+        top10_skip=config.get("top10_skip"),
         top10=config.get("top10"),
         site=config.get("site", ""),
     )
