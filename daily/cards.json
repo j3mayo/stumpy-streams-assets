@@ -25,13 +25,13 @@
    "kind": "movie",
    "list": "mdblist.official.justwatch-streaming-charts.movies",
    "id": "stumpy-top10-movies",
-   "name": "TOP 10 MOVIES TODAY"
+   "name": "Top 10 Movies Today"
   },
   {
    "kind": "series",
    "list": "mdblist.official.justwatch-streaming-charts.series",
    "id": "stumpy-top10-shows",
-   "name": "TOP 10 SHOWS TODAY"
+   "name": "Top 10 Shows Today"
   }
  ],
  "cards": [
