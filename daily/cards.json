@@ -189,6 +189,67 @@
    "max_age": 1
   },
   {
+   "id": "critics-picks",
+   "name": "Critics' Picks",
+   "fallback": "tt15398776",
+   "lists": [
+    [
+     "movie",
+     "mdblist.18137"
+    ],
+    [
+     "series",
+     "tmdb.discover.series.critics_picks.stumpy01"
+    ]
+   ],
+   "rotate": 5,
+   "pages": 2
+  },
+  {
+   "id": "hidden-gems",
+   "name": "Hidden Gems",
+   "fallback": "tt4364194",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.hidden_gems.stumpy01"
+    ],
+    [
+     "series",
+     "tmdb.discover.series.hidden_gems.stumpy01"
+    ]
+   ],
+   "rotate": 5,
+   "pages": 2,
+   "vote_floor": 0.1
+  },
+  {
+   "id": "classic-sitcoms",
+   "name": "Classic Sitcoms",
+   "fallback": "tt0108778",
+   "lists": [
+    [
+     "series",
+     "tmdb.discover.series.classic_sitcoms.stumpy01"
+    ]
+   ],
+   "rotate": 5,
+   "pages": 2
+  },
+  {
+   "id": "everyones-seen-it",
+   "name": "Everyone's Seen It",
+   "fallback": "tt0903747",
+   "lists": [
+    [
+     "series",
+     "tmdb.discover.series.everyone_s_seen_it.stumpy01"
+    ]
+   ],
+   "rotate": 5,
+   "pages": 2
+  },
+  {
    "id": "netflix",
    "name": "Netflix",
    "fallback": "tt4574334",
