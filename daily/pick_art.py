@@ -23,6 +23,7 @@ picture is kept; with no picture yet, the card's fallback backdrop from Metahub 
 Usage: python pick_art.py cards.json out/
 """
 
+import functools
 import hashlib
 import http.client
 import io
@@ -32,6 +33,7 @@ import re
 import sys
 import time
 import urllib.request
+from collections.abc import Sequence
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
@@ -81,16 +83,19 @@ TOO_DARK = 0.08  # nearly black: reads as an empty card even with the name on it
 LOGO_TOO_DARK = 0.14  # a logo alone on a very dark picture reads as an empty card
 # the TV app draws the focus title over the left of the big backdrop: a bright patch there
 # (a white skyline, a sunset sky, a pale meadow) swallows the white lettering
-TITLE_AREA = (0.0, 0.40, 0.50, 0.93)  # left, top, right, bottom, as shares of the picture
-TITLE_AREA_BRIGHT = 0.48  # average brightness there
-TITLE_AREA_WHITE = 0.30  # or this share of it near white
-TITLE_AREA_BUSY = (0.42, 60)  # or fairly bright and busy (zebra stripes behind discovery+)
+# the TV draws the hero full screen (Fullscreen Hero Backdrop on, owner's pick Dec 25) with
+# its own fades: dark over the left 65% and the bottom 36%. The cards sit on what shows
+# through, so a picture that stays bright there (a white studio background) washes them out.
+CARD_AREA = (0.05, 0.55, 1.0, 0.95)  # left, top, right, bottom, as shares of the screen
+CARDS_BRIGHT = 0.32  # average brightness there, after the app's fades
+CARDS_WHITE = 0.14  # or this share of it near white
+PAGE = 13  # the app's page colour, #0D0D0D
 MIN_STROKE = 4.0  # title art's average stroke on the card, in pixels: script and hairline type
 # (Give Me Some Sugah, Sweetpea, Werwulf's blackletter) blurs into a smudge from the couch
 DARK_ART = 3.6  # one-colour art darker than this against the dark fade (John Wick's red) goes white
 PLATE = 0.85  # title art filling more of its box than this is a sign or a block, not letters
 HAZE = 0.6  # title art with more than this share half see-through is haze or glow
-FOCUS_SHAPE = 5.1  # every focus title is padded to this width per height (Popular This Week)
+FOCUS_BOX = 2.2  # the app fits focus titles into a 220 by 100 dp box, bottom left
 REGION = "US"  # where the service lists come from, for checking what each service includes
 FETCH_SECONDS = 15
 RUN_SECONDS = 9 * 60  # the workflow is stopped at 15 minutes; leave time to publish
@@ -536,12 +541,6 @@ def display(name: str) -> str:
     return name.replace("'", "’")
 
 
-def ImageFont_for(size: int):  # noqa: N802
-    from PIL import ImageFont
-
-    return ImageFont.truetype(str(FONT), size)
-
-
 def title_font(name: str, w: int, h: int):
     """The name's type: 15% of the card's height, smaller only if it would not fit."""
     from PIL import ImageFont
@@ -613,21 +612,47 @@ def framed(image) -> bool:
     return False
 
 
-def title_area_bright(image) -> bool:
-    """True when the part of the picture under the TV app's focus title is bright."""
-    from PIL import ImageStat
+def _fade(t: float, stops: Sequence[tuple[float, float]]) -> float:
+    for (a, va), (b, vb) in zip(stops, stops[1:], strict=False):
+        if a <= t <= b:
+            return va + (vb - va) * (t - a) / (b - a)
+    return stops[-1][1]
 
-    w, h = image.size
-    left, top, right, bottom = TITLE_AREA
-    area = image.convert("L").crop(
-        (round(w * left), round(h * top), round(w * right), round(h * bottom))
-    )
+
+@functools.cache
+def hero_scrim(width: int = 192, height: int = 108):
+    """How dark the TV app's fullscreen hero fades are at each point (255 = page colour):
+    NuvioTV ModernHomeHero, left fade over 65% of the width, bottom fade from 64% down."""
+    from PIL import Image
+
+    side = ((0, 1), (0.22, 0.9), (0.46, 0.8), (0.76, 0.42), (1, 0))
+    foot = ((0, 0), (0.3, 0.35), (0.6, 0.75), (1, 1))
+    mask = Image.new("L", (width, height))
+    for y in range(height):
+        ty = y / (height - 1)
+        bottom = 0.0 if ty < 0.64 else _fade((ty - 0.64) / 0.36, foot)
+        for x in range(width):
+            tx = x / (width - 1) / 0.65
+            left = _fade(tx, side) if tx <= 1 else 0
+            mask.putpixel((x, y), round(255 * (1 - (1 - left) * (1 - bottom))))
+    return mask
+
+
+def behind_cards_bright(image) -> bool:
+    """True when the picture, as the TV shows it full screen behind the rows, stays bright
+    where the cards sit: white studio backgrounds (Forrest Gump's bench, Ted's family)."""
+    from PIL import Image, ImageStat
+
+    scrim = hero_scrim()
+    grey = image.convert("L").resize(scrim.size)
+    shown = Image.composite(Image.new("L", scrim.size, PAGE), grey, scrim)
+    w, h = scrim.size
+    left, top, right, bottom = CARD_AREA
+    area = shown.crop((round(w * left), round(h * top), round(w * right), round(h * bottom)))
     counts = area.histogram()
     white = sum(counts[180:]) / max(1, sum(counts))
-    stat = ImageStat.Stat(area)
-    light = stat.mean[0] / 255
-    busy = light > TITLE_AREA_BUSY[0] and stat.stddev[0] > TITLE_AREA_BUSY[1]
-    return light > TITLE_AREA_BRIGHT or white > TITLE_AREA_WHITE or busy
+    light = ImageStat.Stat(area).mean[0] / 255
+    return light > CARDS_BRIGHT or white > CARDS_WHITE
 
 
 def boxed(image) -> bool:
@@ -907,8 +932,10 @@ def names_a_genre(title: str) -> bool:
 def title_logo(name: str, logo: str | None = None, art_data: bytes | None = None) -> bytes:
     """The TV app's focus title, on a clear background: the card's name big, on one line, with
     the film's own title art small above it (left off when it would not read), or a service's
-    logo in the name's place. Every one comes out the same size, so the app, which fits the
-    picture into its title box, draws every name and logo at one size."""
+    logo in the name's place. Sized like Apple TV's title art (owner's pick, Dec 25 night):
+    the app fits the picture into a 220 by 100 dp box, so a short name fills its height and a
+    long one shrinks to its width. Long ones get clear space on top, so every title sits on
+    the box's bottom edge."""
     from PIL import Image, ImageDraw, ImageFilter, ImageStat
 
     art = None if logo else open_art(art_data)
@@ -919,12 +946,12 @@ def title_logo(name: str, logo: str | None = None, art_data: bytes | None = None
     top = font.getbbox("H")[1]  # from the top of the line to the top of the capitals
     cap = ascent - top
     # the name's line runs from the top of its capitals to the lowest descender; the art's row
-    # above it is kept even when empty, so the name sits at the same size and place on every card
+    # above it is kept even when empty, so the name sits at the same place on every card
     band = ascent + descent - top
     row, gap = round(font.size * 0.62), round(font.size * 0.16)
     height = row + gap + band
-    width = round(height * FOCUS_SHAPE)
-    mark = Image.new("RGBA", (width, height))
+    widest = round(height * FOCUS_BOX)  # wider than this, the app starts shrinking it
+    baseline = row + gap + cap
     if logo:
         # every logo covers the same area as a wordmark about as tall as the names' capitals
         # (so a stacked HBO Max or a round Disney+ isn't tiny next to Netflix), sitting on the
@@ -939,31 +966,32 @@ def title_logo(name: str, logo: str | None = None, art_data: bytes | None = None
         by_area = (area / (sign.width * sign.height)) ** 0.5
         by_ink = (area * 0.45 / max(1.0, ink)) ** 0.5
         scale = max((by_area * by_ink) ** 0.5, cap * 0.8 / sign.height)
-        scale = min(scale, width * 0.5 / sign.width, (row + gap + cap) / sign.height)
+        scale = min(scale, widest / sign.width, baseline / sign.height)
         sign = fit_art(sign, sign.width * scale, sign.height * scale)
-        mark.alpha_composite(sign, (0, row + gap + cap - sign.height))
+        mark = Image.new("RGBA", (sign.width, height))
+        mark.alpha_composite(sign, (0, baseline - sign.height))
     else:
-        text = display(name)
-        # one line always (owner's call, Dec 25); only a name too long for the box gets smaller
-        size = font.size
-        while font.getlength(text) > width and size > 40:
-            size -= 4
-            font = ImageFont_for(size)
-        left = font.getbbox(text)[0]
-        baseline = row + gap + cap
+        text = display(name)  # one line always (owner's call, Dec 25)
+        left, _, right, _ = font.getbbox(text)
+        if art is not None:
+            art = fit_art(art, max((right - left) * 0.8, widest * 0.8), row)
+        mark = Image.new("RGBA", (max(right - left, art.width if art else 0), height))
         ImageDraw.Draw(mark).text(
             (-left, baseline), text, font=font, fill=(255, 255, 255, 255), anchor="ls"
         )
         if art is not None:
-            art = fit_art(art, max(font.getlength(text) * 0.8, width * 0.35), row)
             mark.alpha_composite(art, (0, row - art.height))
     pad = 24
-    out = Image.new("RGBA", (mark.width + 2 * pad, mark.height + 2 * pad))
+    size = (mark.width + 2 * pad, mark.height + 2 * pad)
+    # a long title gets clear space on top, so the app's fit (centred in its box) still puts
+    # it on the box's bottom edge with the short ones
+    lift = max(0, round(size[0] / FOCUS_BOX) - size[1])
+    out = Image.new("RGBA", (size[0], size[1] + lift))
     # a soft shadow so the title reads on a bright backdrop
     shadow = Image.new("RGBA", out.size)
-    shadow.paste((0, 0, 0, 150), (pad, pad), mark)
+    shadow.paste((0, 0, 0, 150), (pad, pad + lift), mark)
     out = Image.alpha_composite(out, shadow.filter(ImageFilter.GaussianBlur(10)))
-    out.alpha_composite(mark, (pad, pad))
+    out.alpha_composite(mark, (pad, pad + lift))
     data = io.BytesIO()
     out.save(data, "PNG", optimize=True)
     return data.getvalue()
@@ -1002,8 +1030,8 @@ def render(
         raise ValueError("too dark")
     if logo and not tile and light < LOGO_TOO_DARK:
         raise ValueError("too dark for a logo")
-    if title_area_bright(fitted):
-        raise ValueError("too bright where the focus title sits")
+    if behind_cards_bright(fitted):
+        raise ValueError("too bright behind the cards")
     hero = ImageOps.fit(source, HERO_SIZE, Image.Resampling.LANCZOS)
     card = service_tile(logo, tile) if logo and tile else letter(fitted, name, logo, art)
     if shown is not None:
@@ -1143,7 +1171,7 @@ def poster_urls(meta: dict) -> list[str]:
 
 
 # raise when the cards' drawing or picture sources change, so every card redraws on the next run
-ART_DESIGN = "2026-12-25-legible"  # one-line focus names, bold title art only, title area kept dark
+ART_DESIGN = "2026-12-25-apple-box"  # Apple-style focus title sizes, bright-behind-cards check
 TILE_STYLE = "b"  # raise when the tile design changes: b = number beside the poster (Dec 25)
 
 
