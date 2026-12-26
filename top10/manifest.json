@@ -1,0 +1,28 @@
+{
+ "id": "community.stumpy.top10",
+ "version": "1.0.0",
+ "name": "Stumpy Top 10",
+ "description": "Today's top 10 movies and shows on streaming, numbered.",
+ "resources": [
+  "catalog"
+ ],
+ "types": [
+  "movie",
+  "series"
+ ],
+ "idPrefixes": [
+  "tt"
+ ],
+ "catalogs": [
+  {
+   "type": "movie",
+   "id": "stumpy-top10-movies",
+   "name": "Top 10 Movies Today"
+  },
+  {
+   "type": "series",
+   "id": "stumpy-top10-shows",
+   "name": "Top 10 Shows Today"
+  }
+ ]
+}

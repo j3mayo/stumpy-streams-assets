@@ -1,0 +1,177 @@
+{
+ "christmas": {
+  "imdb": "tt0104940",
+  "title": "The Muppet Christmas Carol",
+  "kind": "pool"
+ },
+ "valentines-day": {
+  "imdb": "tt3104988",
+  "title": "Crazy Rich Asians",
+  "kind": "pool"
+ },
+ "summer-blockbusters": {
+  "imdb": "tt0116629",
+  "title": "Independence Day",
+  "kind": "pool"
+ },
+ "halloween": {
+  "imdb": "tt0121164",
+  "title": "Corpse Bride",
+  "kind": "pool"
+ },
+ "thanksgiving": {
+  "imdb": "tt0106220",
+  "title": "Addams Family Values",
+  "kind": "pool"
+ },
+ "trending": {
+  "imdb": "tt34385689",
+  "title": "Paper Tiger",
+  "kind": "movie"
+ },
+ "popular-this-week": {
+  "imdb": "tt4406178",
+  "title": "The Gilded Age",
+  "kind": "series"
+ },
+ "hot-on-streaming": {
+  "imdb": "tt12324366",
+  "title": "Percy Jackson and the Olympians",
+  "kind": "series"
+ },
+ "new-releases": {
+  "imdb": "tt36475261",
+  "title": "Pride and Prejudice (2026)",
+  "kind": "series"
+ },
+ "on-tv-today": {
+  "imdb": "tt9340526",
+  "title": "P-Valley",
+  "kind": "series"
+ },
+ "in-theaters": {
+  "imdb": "tt38077943",
+  "title": "Hexed",
+  "kind": "movie"
+ },
+ "now-at-home": {
+  "imdb": "tt33764258",
+  "title": "The Odyssey",
+  "kind": "movie"
+ },
+ "coming-soon": {
+  "imdb": "tt1312221",
+  "title": "Frankenstein",
+  "kind": "movie"
+ },
+ "netflix": {
+  "imdb": "tt14205554",
+  "title": "KPop Demon Hunters",
+  "kind": "movie"
+ },
+ "disney-plus": {
+  "imdb": "tt13622776",
+  "title": "Ahsoka",
+  "kind": "series"
+ },
+ "hbo-max": {
+  "imdb": "tt27497448",
+  "title": "A Knight of the Seven Kingdoms",
+  "kind": "series"
+ },
+ "hulu": {
+  "imdb": "tt14230458",
+  "title": "Poor Things",
+  "kind": "movie"
+ },
+ "prime-video": {
+  "imdb": "tt12637874",
+  "title": "Fallout",
+  "kind": "series"
+ },
+ "apple-tv": {
+  "imdb": "tt24950660",
+  "title": "Eternity",
+  "kind": "movie"
+ },
+ "paramount-plus": {
+  "imdb": "tt14186672",
+  "title": "Landman",
+  "kind": "series"
+ },
+ "peacock": {
+  "imdb": "tt14824792",
+  "title": "ted",
+  "kind": "series"
+ },
+ "discovery-plus": {
+  "imdb": "tt32869282",
+  "title": "Asia (2024)",
+  "kind": "series"
+ },
+ "action": {
+  "imdb": "tt1431045",
+  "title": "Deadpool",
+  "kind": "movie"
+ },
+ "animation": {
+  "imdb": "tt27613895",
+  "title": "GOAT",
+  "kind": "movie"
+ },
+ "comedy": {
+  "imdb": "tt12003946",
+  "title": "Violent Night",
+  "kind": "movie"
+ },
+ "crime": {
+  "imdb": "tt32430579",
+  "title": "Crime 101",
+  "kind": "movie"
+ },
+ "documentary": {
+  "imdb": "tt21819250",
+  "title": "Selena Gomez: My Mind & Me",
+  "kind": "movie"
+ },
+ "drama": {
+  "imdb": "tt11378946",
+  "title": "Michael",
+  "kind": "movie"
+ },
+ "family": {
+  "imdb": "tt6718170",
+  "title": "The Super Mario Bros. Movie",
+  "kind": "movie"
+ },
+ "fantasy": {
+  "imdb": "tt0241527",
+  "title": "Harry Potter and the Philosopher's Stone",
+  "kind": "movie"
+ },
+ "horror": {
+  "imdb": "tt9619824",
+  "title": "Final Destination Bloodlines",
+  "kind": "movie"
+ },
+ "mystery": {
+  "imdb": "tt32565993",
+  "title": "The Sheep Detectives",
+  "kind": "movie"
+ },
+ "rom-coms": {
+  "imdb": "tt33071426",
+  "title": "The Drama",
+  "kind": "movie"
+ },
+ "sci-fi": {
+  "imdb": "tt2543164",
+  "title": "Arrival",
+  "kind": "movie"
+ },
+ "thriller": {
+  "imdb": "tt6723592",
+  "title": "Tenet",
+  "kind": "movie"
+ }
+}

@@ -1,0 +1,179 @@
+{
+ "metas": [
+  {
+   "id": "tt12324366",
+   "type": "series",
+   "name": "Percy Jackson and the Olympians",
+   "poster": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-1-tt12324366-x.jpg",
+   "landscapePoster": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-1-tt12324366-x.jpg",
+   "posterShape": "landscape",
+   "description": "No. 1 in shows today. Percy Jackson is on a dangerous quest. Outrunning monsters and outwitting gods, he must journey across America to return Zeus' master bolt and stop an all-out war. With the help of his quest mates Annabeth and Grover, Percy's journey will lead him closer to the answers he seeks: how to fit into a world where he feels out of place, and find out who he's destined to be.",
+   "background": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-tt12324366-hero-b.jpg",
+   "imdbRating": "7",
+   "runtime": "41min",
+   "genres": [
+    "Fantasy",
+    "Drama",
+    "Adventure"
+   ]
+  },
+  {
+   "id": "tt9813792",
+   "type": "series",
+   "name": "FROM",
+   "poster": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-2-tt9813792-x.jpg",
+   "landscapePoster": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-2-tt9813792-x.jpg",
+   "posterShape": "landscape",
+   "description": "No. 2 in shows today. In a nightmarish town in middle America that traps everyone who enters, unwilling residents fight to stay alive and search for a way out. But they are plagued by the threats of the surrounding forest including terrifying nocturnal creatures.",
+   "background": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-tt9813792-hero-b.jpg",
+   "imdbRating": "7.7",
+   "runtime": "51min",
+   "genres": [
+    "Science Fiction",
+    "Horror",
+    "Drama",
+    "Thriller"
+   ]
+  },
+  {
+   "id": "tt26598805",
+   "type": "series",
+   "name": "Nocturne",
+   "poster": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-3-tt26598805-x.jpg",
+   "landscapePoster": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-3-tt26598805-x.jpg",
+   "posterShape": "landscape",
+   "description": "No. 3 in shows today. When a victim of notorious serial killer Jurek Walter unexpectedly turns up alive, detective Jonah Lynn races against time to find the one person still missing, while his protégé Saga Bauer goes undercover to get answers from the killer himself.",
+   "background": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-tt26598805-hero-b.jpg",
+   "logo": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-tt26598805-logo-b.png",
+   "imdbRating": "7.3",
+   "runtime": "47min",
+   "genres": [
+    "Thriller",
+    "Mystery"
+   ]
+  },
+  {
+   "id": "tt4406178",
+   "type": "series",
+   "name": "The Gilded Age",
+   "poster": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-4-tt4406178-x.jpg",
+   "landscapePoster": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-4-tt4406178-x.jpg",
+   "posterShape": "landscape",
+   "description": "No. 4 in shows today. The American Gilded Age was a period of immense economic change, of great conflict between the old ways and brand-new systems, and of huge fortunes made and lost. Against the backdrop of this transformation, young Marian Brook moves from rural Pennsylvania to New York City after the death of her father to live with her thoroughly old-money aunts.\r\n\r\nAccompanied by Peggy Scott, an aspiring writer seeking a fresh start, Marian inadvertently becomes enmeshed in a social war, between one of her aunts, a scion of the old-money set, and her stupendously rich neighbors, a ruthle",
+   "background": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-tt4406178-hero-b.jpg",
+   "imdbRating": "8.1",
+   "runtime": "55min",
+   "genres": [
+    "Drama",
+    "History"
+   ]
+  },
+  {
+   "id": "tt11691774",
+   "type": "series",
+   "name": "Only Murders in the Building",
+   "poster": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-5-tt11691774-x.jpg",
+   "landscapePoster": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-5-tt11691774-x.jpg",
+   "posterShape": "landscape",
+   "description": "No. 5 in shows today. Three strangers who share an obsession with true crime suddenly find themselves wrapped up in one.",
+   "background": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-tt11691774-hero-b.jpg",
+   "logo": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-tt11691774-logo-b.png",
+   "imdbRating": "8",
+   "runtime": "35min",
+   "genres": [
+    "Drama",
+    "Crime",
+    "Comedy",
+    "Thriller"
+   ]
+  },
+  {
+   "id": "tt36634761",
+   "type": "series",
+   "name": "Unaccustomed Earth",
+   "poster": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-6-tt36634761-x.jpg",
+   "landscapePoster": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-6-tt36634761-x.jpg",
+   "posterShape": "landscape",
+   "description": "No. 6 in shows today. When a health crisis forces a devoted mother and her family to return to the US, she confronts buried desires that upend her Indian American community.",
+   "background": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-tt36634761-hero-b.jpg",
+   "imdbRating": "6.1",
+   "runtime": "46min",
+   "genres": [
+    "Family",
+    "Drama",
+    "Romance"
+   ]
+  },
+  {
+   "id": "tt37196475",
+   "type": "series",
+   "name": "Frisco King",
+   "poster": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-7-tt37196475-x.jpg",
+   "landscapePoster": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-7-tt37196475-x.jpg",
+   "posterShape": "landscape",
+   "description": "No. 7 in shows today. New Orleans gangster Russell Lee Washington Jr. lands in Frisco, Texas, where he transforms small hustles into big business, with the help of an ambitious protégé, a loyal driver, and a growing network of eccentric partners.",
+   "background": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-tt37196475-hero-b.jpg",
+   "logo": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-tt37196475-logo-b.png",
+   "imdbRating": "7.2",
+   "runtime": "41min",
+   "genres": [
+    "Drama",
+    "Crime"
+   ]
+  },
+  {
+   "id": "tt15203646",
+   "type": "series",
+   "name": "Bad Monkey",
+   "poster": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-8-tt15203646-x.jpg",
+   "landscapePoster": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-8-tt15203646-x.jpg",
+   "posterShape": "landscape",
+   "description": "No. 8 in shows today. A detective turned restaurant inspector in Southern Florida is pulled into a world of greed and corruption after a tourist finds a severed arm while fishing. And yes, there's a monkey.",
+   "background": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-tt15203646-hero-b.jpg",
+   "logo": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-tt15203646-logo-b.png",
+   "imdbRating": "7.4",
+   "runtime": "47min",
+   "genres": [
+    "Drama",
+    "Crime",
+    "Comedy",
+    "Mystery"
+   ]
+  },
+  {
+   "id": "tt18224594",
+   "type": "series",
+   "name": "Blade Runner 2099",
+   "poster": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-9-tt18224594-x.jpg",
+   "landscapePoster": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-9-tt18224594-x.jpg",
+   "posterShape": "landscape",
+   "description": "No. 9 in shows today. Fifty years after the events of Blade Runner 2049, Los Angeles has been reborn, just not by humanity. Cora, a fugitive in a final bid to stop running, takes on one last identity: a Blade Runner. Forced to partner with Olwen, a Replicant days from dying, she hunts down a runaway hiding a truth that could collapse their fragile city.",
+   "background": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-tt18224594-hero-b.jpg",
+   "imdbRating": "6.6",
+   "runtime": "57min",
+   "genres": [
+    "Science Fiction",
+    "Mini-Series"
+   ]
+  },
+  {
+   "id": "tt11041332",
+   "type": "series",
+   "name": "Yellowjackets",
+   "poster": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-10-tt11041332-x.jpg",
+   "landscapePoster": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-10-tt11041332-x.jpg",
+   "posterShape": "landscape",
+   "description": "No. 10 in shows today. A wildly talented high school girl soccer team becomes the (un)lucky survivors of a plane crash deep in the Canadian wilderness.",
+   "background": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-tt11041332-hero-b.jpg",
+   "logo": "https://j3mayo.github.io/stumpy-streams-assets/top10/stumpy-top10-shows-tt11041332-logo-b.png",
+   "imdbRating": "7.6",
+   "runtime": "58min",
+   "genres": [
+    "Horror",
+    "Drama",
+    "Thriller",
+    "Mystery"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2923 @@
+{
+ "_top10": 739976,
+ "christmas": {
+  "recent": [
+   "tt0104940",
+   "tt14948432",
+   "tt14948432",
+   "tt14948432",
+   "tt14948432"
+  ],
+  "names": [
+   "The Muppet Christmas Carol",
+   "Red One",
+   "Red One",
+   "Red One",
+   "Red One"
+  ],
+  "keys": [
+   [
+    "muppet christmas carol"
+   ],
+   [
+    "red one"
+   ],
+   [
+    "red one"
+   ],
+   [
+    "red one"
+   ],
+   [
+    "red one"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "valentines-day": {
+  "recent": [
+   "tt3104988",
+   "tt0098635",
+   "tt0098635",
+   "tt0098635",
+   "tt0098635"
+  ],
+  "names": [
+   "Crazy Rich Asians",
+   "When Harry Met Sally...",
+   "When Harry Met Sally...",
+   "When Harry Met Sally...",
+   "When Harry Met Sally..."
+  ],
+  "keys": [
+   [
+    "crazy rich asians"
+   ],
+   [
+    "when harry met sally"
+   ],
+   [
+    "when harry met sally"
+   ],
+   [
+    "when harry met sally"
+   ],
+   [
+    "when harry met sally"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "summer-blockbusters": {
+  "recent": [
+   "tt0116629",
+   "tt0107290",
+   "tt0107290",
+   "tt0107290",
+   "tt0107290"
+  ],
+  "names": [
+   "Independence Day",
+   "Jurassic Park",
+   "Jurassic Park",
+   "Jurassic Park",
+   "Jurassic Park"
+  ],
+  "keys": [
+   [
+    "independence day"
+   ],
+   [
+    "jurassic park"
+   ],
+   [
+    "jurassic park"
+   ],
+   [
+    "jurassic park"
+   ],
+   [
+    "jurassic park"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "halloween": {
+  "recent": [
+   "tt0121164",
+   "tt1396484",
+   "tt0094721",
+   "tt0094721",
+   "tt1396484",
+   "tt1396484"
+  ],
+  "names": [
+   "Corpse Bride",
+   "It",
+   "Beetlejuice",
+   "Beetlejuice",
+   "It",
+   "It"
+  ],
+  "keys": [
+   [
+    "corpse bride"
+   ],
+   [
+    "it"
+   ],
+   [
+    "beetlejuice"
+   ],
+   [
+    "beetlejuice"
+   ],
+   [
+    "it"
+   ],
+   [
+    "it"
+   ]
+  ],
+  "days": [
+   739976,
+   739975,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "thanksgiving": {
+  "recent": [
+   "tt0106220",
+   "tt8946378",
+   "tt8946378",
+   "tt8946378",
+   "tt8946378"
+  ],
+  "names": [
+   "Addams Family Values",
+   "Knives Out",
+   "Knives Out",
+   "Knives Out",
+   "Knives Out"
+  ],
+  "keys": [
+   [
+    "addams family values"
+   ],
+   [
+    "knives out"
+   ],
+   [
+    "knives out"
+   ],
+   [
+    "knives out"
+   ],
+   [
+    "knives out"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "trending": {
+  "recent": [
+   "tt34385689",
+   "tt31450459",
+   "tt18270542",
+   "tt8962124",
+   "tt21357150"
+  ],
+  "names": [
+   "Paper Tiger",
+   "Digger",
+   "Ray Gunn",
+   "Emily in Paris",
+   "Avengers: Doomsday"
+  ],
+  "keys": [
+   [
+    "paper tiger"
+   ],
+   [
+    "digger"
+   ],
+   [
+    "ray gunn"
+   ],
+   [
+    "emily in paris"
+   ],
+   [
+    "avengers",
+    "marvel"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "popular-this-week": {
+  "recent": [
+   "tt4406178",
+   "tt11691774",
+   "tt0099785",
+   "tt27988879",
+   "tt33043892"
+  ],
+  "names": [
+   "The Gilded Age",
+   "Only Murders in the Building",
+   "Home Alone",
+   "Ramayana: Rise of a Legend",
+   "Dexter: Resurrection"
+  ],
+  "keys": [
+   [
+    "gilded age"
+   ],
+   [
+    "only murders in the building"
+   ],
+   [
+    "home alone"
+   ],
+   [
+    "ramayana"
+   ],
+   [
+    "dexter"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "hot-on-streaming": {
+  "recent": [
+   "tt12324366",
+   "tt15203646",
+   "tt1160419",
+   "tt8014982",
+   "tt16358384",
+   "tt11041332"
+  ],
+  "names": [
+   "Percy Jackson and the Olympians",
+   "Bad Monkey",
+   "Dune",
+   "The Body (2026)",
+   "Tulsa King",
+   "Yellowjackets"
+  ],
+  "keys": [
+   [
+    "percy jackson"
+   ],
+   [
+    "bad monkey"
+   ],
+   [
+    "dune"
+   ],
+   [
+    "body"
+   ],
+   [
+    "tulsa king"
+   ],
+   [
+    "yellowjackets"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "new-releases": {
+  "recent": [
+   "tt36475261",
+   "tt31614143",
+   "tt37196475",
+   "tt38058097",
+   "tt36408401"
+  ],
+  "names": [
+   "Pride and Prejudice (2026)",
+   "The Murder of JonBen\u00e9t Ramsey",
+   "Frisco King",
+   "Club Kid",
+   "THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH"
+  ],
+  "keys": [
+   [
+    "pride and prejudice"
+   ],
+   [
+    "murder of jonben\u00e9t ramsey"
+   ],
+   [
+    "frisco king"
+   ],
+   [
+    "club kid"
+   ],
+   [
+    "further mis-adventures of cliff booth"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "on-tv-today": {
+  "recent": [
+   "tt9340526",
+   "tt10590066",
+   "tt35685457",
+   "tt11218290",
+   "tt10590066"
+  ],
+  "names": [
+   "P-Valley",
+   "All Creatures Great & Small (2020)",
+   "Tantara",
+   "Sweetpea",
+   "All Creatures Great & Small (2020)"
+  ],
+  "keys": [
+   [
+    "p-valley"
+   ],
+   [
+    "all creatures great & small"
+   ],
+   [
+    "tantara"
+   ],
+   [
+    "sweetpea"
+   ],
+   [
+    "all creatures great & small"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "in-theaters": {
+  "recent": [
+   "tt38077943",
+   "tt38686316",
+   "tt38773219",
+   "tt34718200",
+   "tt38686316",
+   "tt32558705"
+  ],
+  "names": [
+   "Hexed",
+   "Ghost Soldier",
+   "Ebenezer",
+   "The Debut",
+   "Ghost Soldier",
+   "The Hunger Games: Sunrise on the Reaping"
+  ],
+  "keys": [
+   [
+    "hexed"
+   ],
+   [
+    "ghost soldier"
+   ],
+   [
+    "ebenezer"
+   ],
+   [
+    "debut"
+   ],
+   [
+    "ghost soldier"
+   ],
+   [
+    "hunger games"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "now-at-home": {
+  "recent": [
+   "tt33764258",
+   "tt27165187",
+   "tt2321555",
+   "tt38884617",
+   "tt33764258"
+  ],
+  "names": [
+   "The Odyssey",
+   "The End of Oak Street",
+   "The Cat in the Hat",
+   "Give Me Some Sugah",
+   "The Odyssey"
+  ],
+  "keys": [
+   [
+    "odyssey"
+   ],
+   [
+    "end of oak street"
+   ],
+   [
+    "cat in the hat"
+   ],
+   [
+    "give me some sugah"
+   ],
+   [
+    "odyssey"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "coming-soon": {
+  "recent": [
+   "tt1312221",
+   "tt35935357",
+   "tt16744566",
+   "tt35514120",
+   "tt26735127"
+  ],
+  "names": [
+   "Frankenstein",
+   "The Beekeeper 2",
+   "Sonic the Hedgehog 4",
+   "Werwulf",
+   "Jumanji: Open World"
+  ],
+  "keys": [
+   [
+    "frankenstein"
+   ],
+   [
+    "beekeeper"
+   ],
+   [
+    "sonic the hedgehog"
+   ],
+   [
+    "werwulf"
+   ],
+   [
+    "jumanji"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "netflix": {
+  "recent": [
+   "tt14205554",
+   "tt47021035",
+   "tt14413964",
+   "tt17543592",
+   "tt37287335"
+  ],
+  "names": [
+   "KPop Demon Hunters",
+   "Cunk on Cinema",
+   "Steps",
+   "Will Trent",
+   "Obsession"
+  ],
+  "keys": [
+   [
+    "kpop demon hunters"
+   ],
+   [
+    "cunk on cinema"
+   ],
+   [
+    "steps"
+   ],
+   [
+    "will trent"
+   ],
+   [
+    "obsession"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "disney-plus": {
+  "recent": [
+   "tt13622776",
+   "tt22022452",
+   "tt26443597",
+   "tt9362722",
+   "tt23112594"
+  ],
+  "names": [
+   "Ahsoka",
+   "Inside Out 2",
+   "Zootopia 2",
+   "Spider-Man: Across the Spider-Verse",
+   "VisionQuest"
+  ],
+  "keys": [
+   [
+    "ahsoka",
+    "star wars"
+   ],
+   [
+    "inside out"
+   ],
+   [
+    "zootopia"
+   ],
+   [
+    "spider-man"
+   ],
+   [
+    "visionquest"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "hbo-max": {
+  "recent": [
+   "tt27497448",
+   "tt26545992",
+   "tt3581920",
+   "tt31938062",
+   "tt32333324"
+  ],
+  "names": [
+   "A Knight of the Seven Kingdoms",
+   "Lanterns",
+   "The Last of Us",
+   "The Pitt",
+   "Batman: Knightfall Part 1: Knightfall"
+  ],
+  "keys": [
+   [
+    "a knight of the seven kingdoms"
+   ],
+   [
+    "dc",
+    "lanterns"
+   ],
+   [
+    "last of us"
+   ],
+   [
+    "pitt"
+   ],
+   [
+    "batman"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "hulu": {
+  "recent": [
+   "tt14230458",
+   "tt5040012",
+   "tt1262426",
+   "tt17526714",
+   "tt13875494"
+  ],
+  "names": [
+   "Poor Things",
+   "Nosferatu",
+   "Wicked",
+   "The Substance",
+   "Tracker (2024)"
+  ],
+  "keys": [
+   [
+    "poor things"
+   ],
+   [
+    "nosferatu"
+   ],
+   [
+    "wicked"
+   ],
+   [
+    "substance"
+   ],
+   [
+    "tracker"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "prime-video": {
+  "recent": [
+   "tt12637874",
+   "tt33546863",
+   "tt9603208",
+   "tt31710249",
+   "tt12042730"
+  ],
+  "names": [
+   "Fallout",
+   "Off Campus",
+   "Mission: Impossible - The Final Reckoning",
+   "Stick",
+   "Project Hail Mary"
+  ],
+  "keys": [
+   [
+    "fallout"
+   ],
+   [
+    "off campus"
+   ],
+   [
+    "mission"
+   ],
+   [
+    "stick"
+   ],
+   [
+    "project hail mary"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "apple-tv": {
+  "recent": [
+   "tt24950660",
+   "tt5537002",
+   "tt14688458",
+   "tt13654226",
+   "tt16311594"
+  ],
+  "names": [
+   "Eternity",
+   "Killers of the Flower Moon",
+   "Silo",
+   "The Gorge",
+   "F1"
+  ],
+  "keys": [
+   [
+    "eternity"
+   ],
+   [
+    "killers of the flower moon"
+   ],
+   [
+    "silo"
+   ],
+   [
+    "gorge"
+   ],
+   [
+    "f1"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "paramount-plus": {
+  "recent": [
+   "tt14186672",
+   "tt26591110",
+   "tt13111078",
+   "tt31510819",
+   "tt18259538"
+  ],
+  "names": [
+   "Landman",
+   "Elsbeth",
+   "Lioness",
+   "MobLand",
+   "Avatar Aang: The Last Airbender"
+  ],
+  "keys": [
+   [
+    "landman"
+   ],
+   [
+    "elsbeth"
+   ],
+   [
+    "lioness"
+   ],
+   [
+    "mobland"
+   ],
+   [
+    "avatar aang"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "peacock": {
+  "recent": [
+   "tt14824792",
+   "tt14269590",
+   "tt14849194",
+   "tt24053860",
+   "tt15398776"
+  ],
+  "names": [
+   "ted",
+   "Poker Face (2023)",
+   "The Holdovers",
+   "The Day of the Jackal",
+   "Oppenheimer"
+  ],
+  "keys": [
+   [
+    "ted"
+   ],
+   [
+    "poker face"
+   ],
+   [
+    "holdovers"
+   ],
+   [
+    "day of the jackal"
+   ],
+   [
+    "oppenheimer"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "discovery-plus": {
+  "recent": [
+   "tt32869282",
+   "tt36041664",
+   "tt31971270",
+   "tt9805674",
+   "tt33014623"
+  ],
+  "names": [
+   "Asia (2024)",
+   "Hollywood Demons",
+   "Mammals (2024)",
+   "Planet Earth III",
+   "In the Eye of the Storm"
+  ],
+  "keys": [
+   [
+    "asia"
+   ],
+   [
+    "hollywood demons"
+   ],
+   [
+    "mammals"
+   ],
+   [
+    "planet earth iii"
+   ],
+   [
+    "in the eye of the storm"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "action": {
+  "recent": [
+   "tt1431045",
+   "tt1745960",
+   "tt1392190",
+   "tt31193180",
+   "tt33311069"
+  ],
+  "names": [
+   "Deadpool",
+   "Top Gun: Maverick",
+   "Mad Max: Fury Road",
+   "Sinners",
+   "The Furious"
+  ],
+  "keys": [
+   [
+    "deadpool"
+   ],
+   [
+    "top gun"
+   ],
+   [
+    "mad max"
+   ],
+   [
+    "sinners"
+   ],
+   [
+    "furious"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "animation": {
+  "recent": [
+   "tt27613895",
+   "tt29552248",
+   "tt26443616",
+   "tt29623480",
+   "tt2056785"
+  ],
+  "names": [
+   "GOAT",
+   "Swapped",
+   "Hoppers",
+   "The Wild Robot",
+   "Wildwood"
+  ],
+  "keys": [
+   [
+    "goat"
+   ],
+   [
+    "swapped"
+   ],
+   [
+    "hoppers"
+   ],
+   [
+    "wild robot"
+   ],
+   [
+    "wildwood"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "comedy": {
+  "recent": [
+   "tt12003946",
+   "tt2278388",
+   "tt3783958",
+   "tt7131622",
+   "tt1517268"
+  ],
+  "names": [
+   "Violent Night",
+   "The Grand Budapest Hotel",
+   "La La Land",
+   "Once Upon a Time in... Hollywood",
+   "Barbie"
+  ],
+  "keys": [
+   [
+    "violent night"
+   ],
+   [
+    "grand budapest hotel"
+   ],
+   [
+    "la la land"
+   ],
+   [
+    "once upon a time in... hollywood"
+   ],
+   [
+    "barbie"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "crime": {
+  "recent": [
+   "tt32430579",
+   "tt0993846",
+   "tt7587890",
+   "tt33296751",
+   "tt30144839"
+  ],
+  "names": [
+   "Crime 101",
+   "The Wolf of Wall Street",
+   "The Rookie",
+   "Tuner",
+   "One Battle After Another"
+  ],
+  "keys": [
+   [
+    "crime"
+   ],
+   [
+    "wolf of wall street"
+   ],
+   [
+    "rookie"
+   ],
+   [
+    "tuner"
+   ],
+   [
+    "one battle after another"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "documentary": {
+  "recent": [
+   "tt21819250",
+   "tt27713897",
+   "tt23181388",
+   "tt32493765",
+   "tt45368240"
+  ],
+  "names": [
+   "Selena Gomez: My Mind & Me",
+   "Arnold",
+   "Life on Our Planet",
+   "The Dinosaurs",
+   "You Can See Everything"
+  ],
+  "keys": [
+   [
+    "selena gomez"
+   ],
+   [
+    "arnold"
+   ],
+   [
+    "life on our planet"
+   ],
+   [
+    "dinosaurs"
+   ],
+   [
+    "you can see everything"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "drama": {
+  "recent": [
+   "tt11378946",
+   "tt2582802",
+   "tt0816692",
+   "tt34206385",
+   "tt11995650"
+  ],
+  "names": [
+   "Michael",
+   "Whiplash",
+   "Interstellar",
+   "Primetime",
+   "I Play Rocky"
+  ],
+  "keys": [
+   [
+    "michael"
+   ],
+   [
+    "whiplash"
+   ],
+   [
+    "interstellar"
+   ],
+   [
+    "primetime"
+   ],
+   [
+    "i play rocky"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "family": {
+  "recent": [
+   "tt6718170",
+   "tt2245084",
+   "tt2380307",
+   "tt5622316",
+   "tt29355505"
+  ],
+  "names": [
+   "The Super Mario Bros. Movie",
+   "Big Hero 6",
+   "Coco",
+   "The Chosen",
+   "Toy Story 5"
+  ],
+  "keys": [
+   [
+    "super mario bros. movie"
+   ],
+   [
+    "big hero"
+   ],
+   [
+    "coco"
+   ],
+   [
+    "chosen"
+   ],
+   [
+    "toy story"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "fantasy": {
+  "recent": [
+   "tt0241527",
+   "tt0120689",
+   "tt3385516",
+   "tt0120737",
+   "tt26743210"
+  ],
+  "names": [
+   "Harry Potter and the Philosopher's Stone",
+   "The Green Mile",
+   "X-Men: Apocalypse",
+   "The Lord of the Rings: The Fellowship of the Ring",
+   "How to Train Your Dragon"
+  ],
+  "keys": [
+   [
+    "harry potter"
+   ],
+   [
+    "green mile"
+   ],
+   [
+    "x-men"
+   ],
+   [
+    "lord of the rings"
+   ],
+   [
+    "how to train your dragon"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "horror": {
+  "recent": [
+   "tt9619824",
+   "tt26581740",
+   "tt18412256",
+   "tt8036976",
+   "tt35538033"
+  ],
+  "names": [
+   "Final Destination Bloodlines",
+   "Weapons",
+   "Alien: Romulus",
+   "Send Help",
+   "Resident Evil"
+  ],
+  "keys": [
+   [
+    "final destination bloodlines"
+   ],
+   [
+    "weapons"
+   ],
+   [
+    "alien"
+   ],
+   [
+    "send help"
+   ],
+   [
+    "resident evil"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "mystery": {
+  "recent": [
+   "tt32565993",
+   "tt4574334",
+   "tt33100314",
+   "tt27543632",
+   "tt26657236"
+  ],
+  "names": [
+   "The Sheep Detectives",
+   "Stranger Things",
+   "Remarkably Bright Creatures",
+   "The Housemaid",
+   "Backrooms"
+  ],
+  "keys": [
+   [
+    "sheep detectives"
+   ],
+   [
+    "stranger things"
+   ],
+   [
+    "remarkably bright creatures"
+   ],
+   [
+    "housemaid"
+   ],
+   [
+    "backrooms"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "rom-coms": {
+  "recent": [
+   "tt33071426",
+   "tt1684562",
+   "tt20215968",
+   "tt22526100",
+   "tt14173636"
+  ],
+  "names": [
+   "The Drama",
+   "The Fall Guy",
+   "Hit Man",
+   "The Love Hypothesis",
+   "The Invite"
+  ],
+  "keys": [
+   [
+    "drama"
+   ],
+   [
+    "fall guy"
+   ],
+   [
+    "hit man"
+   ],
+   [
+    "love hypothesis"
+   ],
+   [
+    "invite"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "sci-fi": {
+  "recent": [
+   "tt2543164",
+   "tt20969586",
+   "tt15047880",
+   "tt0133093",
+   "tt1757678"
+  ],
+  "names": [
+   "Arrival",
+   "Thunderbolts*",
+   "Disclosure Day",
+   "The Matrix",
+   "Avatar: Fire and Ash"
+  ],
+  "keys": [
+   [
+    "arrival"
+   ],
+   [
+    "marvel",
+    "thunderbolts*"
+   ],
+   [
+    "disclosure day"
+   ],
+   [
+    "matrix"
+   ],
+   [
+    "avatar"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "thriller": {
+  "recent": [
+   "tt6723592",
+   "tt5052448",
+   "tt2267998",
+   "tt10366206",
+   "tt7526136"
+  ],
+  "names": [
+   "Tenet",
+   "Get Out",
+   "Gone Girl",
+   "John Wick: Chapter 4",
+   "Heart of the Beast"
+  ],
+  "keys": [
+   [
+    "tenet"
+   ],
+   [
+    "get out"
+   ],
+   [
+    "gone girl"
+   ],
+   [
+    "john wick"
+   ],
+   [
+    "heart of the beast"
+   ]
+  ],
+  "days": [
+   739976,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fresh": 739976
+ },
+ "_day": 739976,
+ "_shown": {
+  "tt14948432": 739975,
+  "tt0098635": 739975,
+  "tt0107290": 739975,
+  "tt1396484": 739975,
+  "tt8946378": 739975,
+  "tt21357150": 739975,
+  "tt33043892": 739975,
+  "tt11041332": 739975,
+  "tt36408401": 739975,
+  "tt10590066": 739975,
+  "tt32558705": 739975,
+  "tt33764258": 739976,
+  "tt26735127": 739975,
+  "tt37287335": 739975,
+  "tt23112594": 739975,
+  "tt32333324": 739975,
+  "tt13875494": 739975,
+  "tt12042730": 739975,
+  "tt16311594": 739975,
+  "tt18259538": 739975,
+  "tt15398776": 739975,
+  "tt33014623": 739975,
+  "tt33311069": 739975,
+  "tt2056785": 739975,
+  "tt1517268": 739975,
+  "tt30144839": 739975,
+  "tt45368240": 739975,
+  "tt11995650": 739975,
+  "tt29355505": 739975,
+  "tt26743210": 739975,
+  "tt35538033": 739975,
+  "tt26657236": 739975,
+  "tt14173636": 739975,
+  "tt1757678": 739975,
+  "tt7526136": 739975,
+  "tt16358384": 739975,
+  "tt8962124": 739975,
+  "tt27988879": 739975,
+  "tt8014982": 739975,
+  "tt38058097": 739975,
+  "tt11218290": 739975,
+  "tt38686316": 739975,
+  "tt38884617": 739975,
+  "tt35514120": 739975,
+  "tt17543592": 739975,
+  "tt9362722": 739975,
+  "tt31938062": 739975,
+  "tt17526714": 739975,
+  "tt31710249": 739975,
+  "tt13654226": 739975,
+  "tt31510819": 739975,
+  "tt24053860": 739975,
+  "tt9805674": 739975,
+  "tt31193180": 739975,
+  "tt29623480": 739975,
+  "tt7131622": 739975,
+  "tt33296751": 739975,
+  "tt32493765": 739975,
+  "tt34206385": 739975,
+  "tt5622316": 739975,
+  "tt0120737": 739975,
+  "tt8036976": 739975,
+  "tt27543632": 739975,
+  "tt22526100": 739975,
+  "tt0133093": 739975,
+  "tt10366206": 739975,
+  "tt0094721": 739975,
+  "tt18270542": 739975,
+  "tt0099785": 739975,
+  "tt1160419": 739975,
+  "tt37196475": 739975,
+  "tt35685457": 739975,
+  "tt34718200": 739975,
+  "tt2321555": 739975,
+  "tt16744566": 739975,
+  "tt14413964": 739975,
+  "tt26443597": 739975,
+  "tt3581920": 739975,
+  "tt1262426": 739975,
+  "tt9603208": 739975,
+  "tt14688458": 739975,
+  "tt13111078": 739975,
+  "tt14849194": 739975,
+  "tt31971270": 739975,
+  "tt1392190": 739975,
+  "tt26443616": 739975,
+  "tt3783958": 739975,
+  "tt7587890": 739975,
+  "tt23181388": 739975,
+  "tt0816692": 739975,
+  "tt2380307": 739975,
+  "tt3385516": 739975,
+  "tt18412256": 739975,
+  "tt33100314": 739975,
+  "tt20215968": 739975,
+  "tt15047880": 739975,
+  "tt2267998": 739975,
+  "tt31450459": 739975,
+  "tt11691774": 739975,
+  "tt15203646": 739975,
+  "tt31614143": 739975,
+  "tt38773219": 739975,
+  "tt27165187": 739975,
+  "tt35935357": 739975,
+  "tt47021035": 739975,
+  "tt22022452": 739975,
+  "tt26545992": 739975,
+  "tt5040012": 739975,
+  "tt33546863": 739975,
+  "tt5537002": 739975,
+  "tt26591110": 739975,
+  "tt14269590": 739975,
+  "tt36041664": 739975,
+  "tt1745960": 739975,
+  "tt29552248": 739975,
+  "tt2278388": 739975,
+  "tt0993846": 739975,
+  "tt27713897": 739975,
+  "tt2582802": 739975,
+  "tt2245084": 739975,
+  "tt0120689": 739975,
+  "tt26581740": 739975,
+  "tt4574334": 739975,
+  "tt1684562": 739975,
+  "tt20969586": 739975,
+  "tt5052448": 739975,
+  "tt0104940": 739976,
+  "tt3104988": 739976,
+  "tt0116629": 739976,
+  "tt0121164": 739976,
+  "tt0106220": 739976,
+  "tt34385689": 739976,
+  "tt4406178": 739976,
+  "tt12324366": 739976,
+  "tt36475261": 739976,
+  "tt9340526": 739976,
+  "tt38077943": 739976,
+  "tt1312221": 739976,
+  "tt14205554": 739976,
+  "tt13622776": 739976,
+  "tt27497448": 739976,
+  "tt14230458": 739976,
+  "tt12637874": 739976,
+  "tt24950660": 739976,
+  "tt14186672": 739976,
+  "tt14824792": 739976,
+  "tt32869282": 739976,
+  "tt1431045": 739976,
+  "tt27613895": 739976,
+  "tt12003946": 739976,
+  "tt32430579": 739976,
+  "tt21819250": 739976,
+  "tt11378946": 739976,
+  "tt6718170": 739976,
+  "tt0241527": 739976,
+  "tt9619824": 739976,
+  "tt32565993": 739976,
+  "tt33071426": 739976,
+  "tt2543164": 739976,
+  "tt6723592": 739976
+ },
+ "_where": {
+  "tt14948432": [
+   "christmas",
+   739975
+  ],
+  "tt0098635": [
+   "valentines-day",
+   739975
+  ],
+  "tt0107290": [
+   "summer-blockbusters",
+   739975
+  ],
+  "tt1396484": [
+   "halloween",
+   739975
+  ],
+  "tt8946378": [
+   "thanksgiving",
+   739975
+  ],
+  "tt21357150": [
+   "trending",
+   739975
+  ],
+  "tt33043892": [
+   "popular-this-week",
+   739975
+  ],
+  "tt11041332": [
+   "hot-on-streaming",
+   739975
+  ],
+  "tt36408401": [
+   "new-releases",
+   739975
+  ],
+  "tt10590066": [
+   "on-tv-today",
+   739975
+  ],
+  "tt32558705": [
+   "in-theaters",
+   739975
+  ],
+  "tt33764258": [
+   "now-at-home",
+   739976
+  ],
+  "tt26735127": [
+   "coming-soon",
+   739975
+  ],
+  "tt37287335": [
+   "netflix",
+   739975
+  ],
+  "tt23112594": [
+   "disney-plus",
+   739975
+  ],
+  "tt32333324": [
+   "hbo-max",
+   739975
+  ],
+  "tt13875494": [
+   "hulu",
+   739975
+  ],
+  "tt12042730": [
+   "prime-video",
+   739975
+  ],
+  "tt16311594": [
+   "apple-tv",
+   739975
+  ],
+  "tt18259538": [
+   "paramount-plus",
+   739975
+  ],
+  "tt15398776": [
+   "peacock",
+   739975
+  ],
+  "tt33014623": [
+   "discovery-plus",
+   739975
+  ],
+  "tt33311069": [
+   "action",
+   739975
+  ],
+  "tt2056785": [
+   "animation",
+   739975
+  ],
+  "tt1517268": [
+   "comedy",
+   739975
+  ],
+  "tt30144839": [
+   "crime",
+   739975
+  ],
+  "tt45368240": [
+   "documentary",
+   739975
+  ],
+  "tt11995650": [
+   "drama",
+   739975
+  ],
+  "tt29355505": [
+   "family",
+   739975
+  ],
+  "tt26743210": [
+   "fantasy",
+   739975
+  ],
+  "tt35538033": [
+   "horror",
+   739975
+  ],
+  "tt26657236": [
+   "mystery",
+   739975
+  ],
+  "tt14173636": [
+   "rom-coms",
+   739975
+  ],
+  "tt1757678": [
+   "sci-fi",
+   739975
+  ],
+  "tt7526136": [
+   "thriller",
+   739975
+  ],
+  "tt16358384": [
+   "hot-on-streaming",
+   739975
+  ],
+  "tt8962124": [
+   "trending",
+   739975
+  ],
+  "tt27988879": [
+   "popular-this-week",
+   739975
+  ],
+  "tt8014982": [
+   "hot-on-streaming",
+   739975
+  ],
+  "tt38058097": [
+   "new-releases",
+   739975
+  ],
+  "tt11218290": [
+   "on-tv-today",
+   739975
+  ],
+  "tt38686316": [
+   "in-theaters",
+   739975
+  ],
+  "tt38884617": [
+   "now-at-home",
+   739975
+  ],
+  "tt35514120": [
+   "coming-soon",
+   739975
+  ],
+  "tt17543592": [
+   "netflix",
+   739975
+  ],
+  "tt9362722": [
+   "disney-plus",
+   739975
+  ],
+  "tt31938062": [
+   "hbo-max",
+   739975
+  ],
+  "tt17526714": [
+   "hulu",
+   739975
+  ],
+  "tt31710249": [
+   "prime-video",
+   739975
+  ],
+  "tt13654226": [
+   "apple-tv",
+   739975
+  ],
+  "tt31510819": [
+   "paramount-plus",
+   739975
+  ],
+  "tt24053860": [
+   "peacock",
+   739975
+  ],
+  "tt9805674": [
+   "discovery-plus",
+   739975
+  ],
+  "tt31193180": [
+   "action",
+   739975
+  ],
+  "tt29623480": [
+   "animation",
+   739975
+  ],
+  "tt7131622": [
+   "comedy",
+   739975
+  ],
+  "tt33296751": [
+   "crime",
+   739975
+  ],
+  "tt32493765": [
+   "documentary",
+   739975
+  ],
+  "tt34206385": [
+   "drama",
+   739975
+  ],
+  "tt5622316": [
+   "family",
+   739975
+  ],
+  "tt0120737": [
+   "fantasy",
+   739975
+  ],
+  "tt8036976": [
+   "horror",
+   739975
+  ],
+  "tt27543632": [
+   "mystery",
+   739975
+  ],
+  "tt22526100": [
+   "rom-coms",
+   739975
+  ],
+  "tt0133093": [
+   "sci-fi",
+   739975
+  ],
+  "tt10366206": [
+   "thriller",
+   739975
+  ],
+  "tt0094721": [
+   "halloween",
+   739975
+  ],
+  "tt18270542": [
+   "trending",
+   739975
+  ],
+  "tt0099785": [
+   "popular-this-week",
+   739975
+  ],
+  "tt1160419": [
+   "hot-on-streaming",
+   739975
+  ],
+  "tt37196475": [
+   "new-releases",
+   739975
+  ],
+  "tt35685457": [
+   "on-tv-today",
+   739975
+  ],
+  "tt34718200": [
+   "in-theaters",
+   739975
+  ],
+  "tt2321555": [
+   "now-at-home",
+   739975
+  ],
+  "tt16744566": [
+   "coming-soon",
+   739975
+  ],
+  "tt14413964": [
+   "netflix",
+   739975
+  ],
+  "tt26443597": [
+   "disney-plus",
+   739975
+  ],
+  "tt3581920": [
+   "hbo-max",
+   739975
+  ],
+  "tt1262426": [
+   "hulu",
+   739975
+  ],
+  "tt9603208": [
+   "prime-video",
+   739975
+  ],
+  "tt14688458": [
+   "apple-tv",
+   739975
+  ],
+  "tt13111078": [
+   "paramount-plus",
+   739975
+  ],
+  "tt14849194": [
+   "peacock",
+   739975
+  ],
+  "tt31971270": [
+   "discovery-plus",
+   739975
+  ],
+  "tt1392190": [
+   "action",
+   739975
+  ],
+  "tt26443616": [
+   "animation",
+   739975
+  ],
+  "tt3783958": [
+   "comedy",
+   739975
+  ],
+  "tt7587890": [
+   "crime",
+   739975
+  ],
+  "tt23181388": [
+   "documentary",
+   739975
+  ],
+  "tt0816692": [
+   "drama",
+   739975
+  ],
+  "tt2380307": [
+   "family",
+   739975
+  ],
+  "tt3385516": [
+   "fantasy",
+   739975
+  ],
+  "tt18412256": [
+   "horror",
+   739975
+  ],
+  "tt33100314": [
+   "mystery",
+   739975
+  ],
+  "tt20215968": [
+   "rom-coms",
+   739975
+  ],
+  "tt15047880": [
+   "sci-fi",
+   739975
+  ],
+  "tt2267998": [
+   "thriller",
+   739975
+  ],
+  "tt31450459": [
+   "trending",
+   739975
+  ],
+  "tt11691774": [
+   "popular-this-week",
+   739975
+  ],
+  "tt15203646": [
+   "hot-on-streaming",
+   739975
+  ],
+  "tt31614143": [
+   "new-releases",
+   739975
+  ],
+  "tt38773219": [
+   "in-theaters",
+   739975
+  ],
+  "tt27165187": [
+   "now-at-home",
+   739975
+  ],
+  "tt35935357": [
+   "coming-soon",
+   739975
+  ],
+  "tt47021035": [
+   "netflix",
+   739975
+  ],
+  "tt22022452": [
+   "disney-plus",
+   739975
+  ],
+  "tt26545992": [
+   "hbo-max",
+   739975
+  ],
+  "tt5040012": [
+   "hulu",
+   739975
+  ],
+  "tt33546863": [
+   "prime-video",
+   739975
+  ],
+  "tt5537002": [
+   "apple-tv",
+   739975
+  ],
+  "tt26591110": [
+   "paramount-plus",
+   739975
+  ],
+  "tt14269590": [
+   "peacock",
+   739975
+  ],
+  "tt36041664": [
+   "discovery-plus",
+   739975
+  ],
+  "tt1745960": [
+   "action",
+   739975
+  ],
+  "tt29552248": [
+   "animation",
+   739975
+  ],
+  "tt2278388": [
+   "comedy",
+   739975
+  ],
+  "tt0993846": [
+   "crime",
+   739975
+  ],
+  "tt27713897": [
+   "documentary",
+   739975
+  ],
+  "tt2582802": [
+   "drama",
+   739975
+  ],
+  "tt2245084": [
+   "family",
+   739975
+  ],
+  "tt0120689": [
+   "fantasy",
+   739975
+  ],
+  "tt26581740": [
+   "horror",
+   739975
+  ],
+  "tt4574334": [
+   "mystery",
+   739975
+  ],
+  "tt1684562": [
+   "rom-coms",
+   739975
+  ],
+  "tt20969586": [
+   "sci-fi",
+   739975
+  ],
+  "tt5052448": [
+   "thriller",
+   739975
+  ],
+  "tt0104940": [
+   "christmas",
+   739976
+  ],
+  "tt3104988": [
+   "valentines-day",
+   739976
+  ],
+  "tt0116629": [
+   "summer-blockbusters",
+   739976
+  ],
+  "tt0121164": [
+   "halloween",
+   739976
+  ],
+  "tt0106220": [
+   "thanksgiving",
+   739976
+  ],
+  "tt34385689": [
+   "trending",
+   739976
+  ],
+  "tt4406178": [
+   "popular-this-week",
+   739976
+  ],
+  "tt12324366": [
+   "hot-on-streaming",
+   739976
+  ],
+  "tt36475261": [
+   "new-releases",
+   739976
+  ],
+  "tt9340526": [
+   "on-tv-today",
+   739976
+  ],
+  "tt38077943": [
+   "in-theaters",
+   739976
+  ],
+  "tt1312221": [
+   "coming-soon",
+   739976
+  ],
+  "tt14205554": [
+   "netflix",
+   739976
+  ],
+  "tt13622776": [
+   "disney-plus",
+   739976
+  ],
+  "tt27497448": [
+   "hbo-max",
+   739976
+  ],
+  "tt14230458": [
+   "hulu",
+   739976
+  ],
+  "tt12637874": [
+   "prime-video",
+   739976
+  ],
+  "tt24950660": [
+   "apple-tv",
+   739976
+  ],
+  "tt14186672": [
+   "paramount-plus",
+   739976
+  ],
+  "tt14824792": [
+   "peacock",
+   739976
+  ],
+  "tt32869282": [
+   "discovery-plus",
+   739976
+  ],
+  "tt1431045": [
+   "action",
+   739976
+  ],
+  "tt27613895": [
+   "animation",
+   739976
+  ],
+  "tt12003946": [
+   "comedy",
+   739976
+  ],
+  "tt32430579": [
+   "crime",
+   739976
+  ],
+  "tt21819250": [
+   "documentary",
+   739976
+  ],
+  "tt11378946": [
+   "drama",
+   739976
+  ],
+  "tt6718170": [
+   "family",
+   739976
+  ],
+  "tt0241527": [
+   "fantasy",
+   739976
+  ],
+  "tt9619824": [
+   "horror",
+   739976
+  ],
+  "tt32565993": [
+   "mystery",
+   739976
+  ],
+  "tt33071426": [
+   "rom-coms",
+   739976
+  ],
+  "tt2543164": [
+   "sci-fi",
+   739976
+  ],
+  "tt6723592": [
+   "thriller",
+   739976
+  ]
+ },
+ "_keys_where": {
+  "red one": [
+   "christmas",
+   739975
+  ],
+  "when harry met sally": [
+   "valentines-day",
+   739975
+  ],
+  "jurassic park": [
+   "summer-blockbusters",
+   739975
+  ],
+  "it": [
+   "halloween",
+   739975
+  ],
+  "knives out": [
+   "thanksgiving",
+   739975
+  ],
+  "avengers": [
+   "trending",
+   739975
+  ],
+  "marvel": [
+   "sci-fi",
+   739975
+  ],
+  "dexter": [
+   "popular-this-week",
+   739975
+  ],
+  "yellowjackets": [
+   "hot-on-streaming",
+   739975
+  ],
+  "further mis-adventures of cliff booth": [
+   "new-releases",
+   739975
+  ],
+  "all creatures great & small": [
+   "on-tv-today",
+   739975
+  ],
+  "hunger games": [
+   "in-theaters",
+   739975
+  ],
+  "odyssey": [
+   "now-at-home",
+   739976
+  ],
+  "jumanji": [
+   "coming-soon",
+   739975
+  ],
+  "obsession": [
+   "netflix",
+   739975
+  ],
+  "visionquest": [
+   "disney-plus",
+   739975
+  ],
+  "batman": [
+   "hbo-max",
+   739975
+  ],
+  "tracker": [
+   "hulu",
+   739975
+  ],
+  "project hail mary": [
+   "prime-video",
+   739975
+  ],
+  "f1": [
+   "apple-tv",
+   739975
+  ],
+  "avatar aang": [
+   "paramount-plus",
+   739975
+  ],
+  "oppenheimer": [
+   "peacock",
+   739975
+  ],
+  "in the eye of the storm": [
+   "discovery-plus",
+   739975
+  ],
+  "furious": [
+   "action",
+   739975
+  ],
+  "wildwood": [
+   "animation",
+   739975
+  ],
+  "barbie": [
+   "comedy",
+   739975
+  ],
+  "one battle after another": [
+   "crime",
+   739975
+  ],
+  "you can see everything": [
+   "documentary",
+   739975
+  ],
+  "i play rocky": [
+   "drama",
+   739975
+  ],
+  "toy story": [
+   "family",
+   739975
+  ],
+  "how to train your dragon": [
+   "fantasy",
+   739975
+  ],
+  "resident evil": [
+   "horror",
+   739975
+  ],
+  "backrooms": [
+   "mystery",
+   739975
+  ],
+  "invite": [
+   "rom-coms",
+   739975
+  ],
+  "avatar": [
+   "sci-fi",
+   739975
+  ],
+  "heart of the beast": [
+   "thriller",
+   739975
+  ],
+  "tulsa king": [
+   "hot-on-streaming",
+   739975
+  ],
+  "emily in paris": [
+   "trending",
+   739975
+  ],
+  "ramayana": [
+   "popular-this-week",
+   739975
+  ],
+  "body": [
+   "hot-on-streaming",
+   739975
+  ],
+  "club kid": [
+   "new-releases",
+   739975
+  ],
+  "sweetpea": [
+   "on-tv-today",
+   739975
+  ],
+  "ghost soldier": [
+   "in-theaters",
+   739975
+  ],
+  "give me some sugah": [
+   "now-at-home",
+   739975
+  ],
+  "werwulf": [
+   "coming-soon",
+   739975
+  ],
+  "will trent": [
+   "netflix",
+   739975
+  ],
+  "spider-man": [
+   "disney-plus",
+   739975
+  ],
+  "pitt": [
+   "hbo-max",
+   739975
+  ],
+  "substance": [
+   "hulu",
+   739975
+  ],
+  "stick": [
+   "prime-video",
+   739975
+  ],
+  "gorge": [
+   "apple-tv",
+   739975
+  ],
+  "mobland": [
+   "paramount-plus",
+   739975
+  ],
+  "day of the jackal": [
+   "peacock",
+   739975
+  ],
+  "planet earth iii": [
+   "discovery-plus",
+   739975
+  ],
+  "sinners": [
+   "action",
+   739975
+  ],
+  "wild robot": [
+   "animation",
+   739975
+  ],
+  "once upon a time in... hollywood": [
+   "comedy",
+   739975
+  ],
+  "tuner": [
+   "crime",
+   739975
+  ],
+  "dinosaurs": [
+   "documentary",
+   739975
+  ],
+  "primetime": [
+   "drama",
+   739975
+  ],
+  "chosen": [
+   "family",
+   739975
+  ],
+  "lord of the rings": [
+   "fantasy",
+   739975
+  ],
+  "send help": [
+   "horror",
+   739975
+  ],
+  "housemaid": [
+   "mystery",
+   739975
+  ],
+  "love hypothesis": [
+   "rom-coms",
+   739975
+  ],
+  "matrix": [
+   "sci-fi",
+   739975
+  ],
+  "john wick": [
+   "thriller",
+   739975
+  ],
+  "beetlejuice": [
+   "halloween",
+   739975
+  ],
+  "ray gunn": [
+   "trending",
+   739975
+  ],
+  "home alone": [
+   "popular-this-week",
+   739975
+  ],
+  "dune": [
+   "hot-on-streaming",
+   739975
+  ],
+  "frisco king": [
+   "new-releases",
+   739975
+  ],
+  "tantara": [
+   "on-tv-today",
+   739975
+  ],
+  "debut": [
+   "in-theaters",
+   739975
+  ],
+  "cat in the hat": [
+   "now-at-home",
+   739975
+  ],
+  "sonic the hedgehog": [
+   "coming-soon",
+   739975
+  ],
+  "steps": [
+   "netflix",
+   739975
+  ],
+  "zootopia": [
+   "disney-plus",
+   739975
+  ],
+  "last of us": [
+   "hbo-max",
+   739975
+  ],
+  "wicked": [
+   "hulu",
+   739975
+  ],
+  "mission": [
+   "prime-video",
+   739975
+  ],
+  "silo": [
+   "apple-tv",
+   739975
+  ],
+  "lioness": [
+   "paramount-plus",
+   739975
+  ],
+  "holdovers": [
+   "peacock",
+   739975
+  ],
+  "mammals": [
+   "discovery-plus",
+   739975
+  ],
+  "mad max": [
+   "action",
+   739975
+  ],
+  "hoppers": [
+   "animation",
+   739975
+  ],
+  "la la land": [
+   "comedy",
+   739975
+  ],
+  "rookie": [
+   "crime",
+   739975
+  ],
+  "life on our planet": [
+   "documentary",
+   739975
+  ],
+  "interstellar": [
+   "drama",
+   739975
+  ],
+  "coco": [
+   "family",
+   739975
+  ],
+  "x-men": [
+   "fantasy",
+   739975
+  ],
+  "alien": [
+   "horror",
+   739975
+  ],
+  "remarkably bright creatures": [
+   "mystery",
+   739975
+  ],
+  "hit man": [
+   "rom-coms",
+   739975
+  ],
+  "disclosure day": [
+   "sci-fi",
+   739975
+  ],
+  "gone girl": [
+   "thriller",
+   739975
+  ],
+  "digger": [
+   "trending",
+   739975
+  ],
+  "only murders in the building": [
+   "popular-this-week",
+   739975
+  ],
+  "bad monkey": [
+   "hot-on-streaming",
+   739975
+  ],
+  "murder of jonben\u00e9t ramsey": [
+   "new-releases",
+   739975
+  ],
+  "ebenezer": [
+   "in-theaters",
+   739975
+  ],
+  "end of oak street": [
+   "now-at-home",
+   739975
+  ],
+  "beekeeper": [
+   "coming-soon",
+   739975
+  ],
+  "cunk on cinema": [
+   "netflix",
+   739975
+  ],
+  "inside out": [
+   "disney-plus",
+   739975
+  ],
+  "dc": [
+   "hbo-max",
+   739975
+  ],
+  "lanterns": [
+   "hbo-max",
+   739975
+  ],
+  "nosferatu": [
+   "hulu",
+   739975
+  ],
+  "off campus": [
+   "prime-video",
+   739975
+  ],
+  "killers of the flower moon": [
+   "apple-tv",
+   739975
+  ],
+  "elsbeth": [
+   "paramount-plus",
+   739975
+  ],
+  "poker face": [
+   "peacock",
+   739975
+  ],
+  "hollywood demons": [
+   "discovery-plus",
+   739975
+  ],
+  "top gun": [
+   "action",
+   739975
+  ],
+  "swapped": [
+   "animation",
+   739975
+  ],
+  "grand budapest hotel": [
+   "comedy",
+   739975
+  ],
+  "wolf of wall street": [
+   "crime",
+   739975
+  ],
+  "arnold": [
+   "documentary",
+   739975
+  ],
+  "whiplash": [
+   "drama",
+   739975
+  ],
+  "big hero": [
+   "family",
+   739975
+  ],
+  "green mile": [
+   "fantasy",
+   739975
+  ],
+  "weapons": [
+   "horror",
+   739975
+  ],
+  "stranger things": [
+   "mystery",
+   739975
+  ],
+  "fall guy": [
+   "rom-coms",
+   739975
+  ],
+  "thunderbolts*": [
+   "sci-fi",
+   739975
+  ],
+  "get out": [
+   "thriller",
+   739975
+  ],
+  "muppet christmas carol": [
+   "christmas",
+   739976
+  ],
+  "crazy rich asians": [
+   "valentines-day",
+   739976
+  ],
+  "independence day": [
+   "summer-blockbusters",
+   739976
+  ],
+  "corpse bride": [
+   "halloween",
+   739976
+  ],
+  "addams family values": [
+   "thanksgiving",
+   739976
+  ],
+  "paper tiger": [
+   "trending",
+   739976
+  ],
+  "gilded age": [
+   "popular-this-week",
+   739976
+  ],
+  "percy jackson": [
+   "hot-on-streaming",
+   739976
+  ],
+  "pride and prejudice": [
+   "new-releases",
+   739976
+  ],
+  "p-valley": [
+   "on-tv-today",
+   739976
+  ],
+  "hexed": [
+   "in-theaters",
+   739976
+  ],
+  "frankenstein": [
+   "coming-soon",
+   739976
+  ],
+  "kpop demon hunters": [
+   "netflix",
+   739976
+  ],
+  "ahsoka": [
+   "disney-plus",
+   739976
+  ],
+  "star wars": [
+   "disney-plus",
+   739976
+  ],
+  "a knight of the seven kingdoms": [
+   "hbo-max",
+   739976
+  ],
+  "poor things": [
+   "hulu",
+   739976
+  ],
+  "fallout": [
+   "prime-video",
+   739976
+  ],
+  "eternity": [
+   "apple-tv",
+   739976
+  ],
+  "landman": [
+   "paramount-plus",
+   739976
+  ],
+  "ted": [
+   "peacock",
+   739976
+  ],
+  "asia": [
+   "discovery-plus",
+   739976
+  ],
+  "deadpool": [
+   "action",
+   739976
+  ],
+  "goat": [
+   "animation",
+   739976
+  ],
+  "violent night": [
+   "comedy",
+   739976
+  ],
+  "crime": [
+   "crime",
+   739976
+  ],
+  "selena gomez": [
+   "documentary",
+   739976
+  ],
+  "michael": [
+   "drama",
+   739976
+  ],
+  "super mario bros. movie": [
+   "family",
+   739976
+  ],
+  "harry potter": [
+   "fantasy",
+   739976
+  ],
+  "final destination bloodlines": [
+   "horror",
+   739976
+  ],
+  "sheep detectives": [
+   "mystery",
+   739976
+  ],
+  "drama": [
+   "rom-coms",
+   739976
+  ],
+  "arrival": [
+   "sci-fi",
+   739976
+  ],
+  "tenet": [
+   "thriller",
+   739976
+  ]
+ },
+ "_design": "2026-12-26-name-only",
+ "_focus": {
+  "trending": "f338d8ec2211df7e"
+ }
+}
