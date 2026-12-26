@@ -1466,7 +1466,7 @@ def poster_urls(meta: dict) -> list[str]:
 
 
 # raise when the cards' drawing or picture sources change, so every card redraws on the next run
-ART_DESIGN = "2026-12-26-name-only"  # card names alone, no film title art above them
+ART_DESIGN = "2026-12-26-discover"  # redraw after the Discover lists reached the addon
 TOP10_HERO = "b"  # raise when the top 10 big pictures' choice changes: all redrawn next run
 # raise when the tile design changes: w = wide 16:9 tile, x = smaller number, y = tall poster
 # tiles that open into the wide one (Dec 26)
