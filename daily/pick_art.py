@@ -98,6 +98,9 @@ DARK_ART = 3.6  # one-colour art darker than this against the dark fade (John Wi
 PLATE = 0.85  # title art filling more of its box than this is a sign or a block, not letters
 HAZE = 0.6  # title art with more than this share half see-through is haze or glow
 FOCUS_BOX = 2.2  # the app fits focus titles into a 220 by 100 dp box, bottom left
+PICK_FROM = 4  # the best-voted backdrops that pass the checks: the one whose subject shows wins
+VOTE_EDGE = 0.06  # the best-voted one keeps its place unless another shows this much more
+VIEW_DIM = 0.15  # darker than this where the TV shows it: murky (a dark window), never preferred
 REGION = "US"  # where the service lists come from, for checking what each service includes
 FETCH_SECONDS = 15
 RUN_SECONDS = 9 * 60  # the workflow is stopped at 15 minutes; leave time to publish
@@ -657,6 +660,57 @@ def behind_cards_bright(image) -> bool:
     return light > CARDS_BRIGHT or white > CARDS_WHITE
 
 
+@functools.cache
+def view_weights(width: int = 384, height: int = 216):
+    """Where the TV leaves the hero in view (255 = fully seen): clear of the fullscreen fades
+    and above the rows, so mostly the top right."""
+    from PIL import ImageDraw, ImageOps
+
+    view = ImageOps.invert(hero_scrim(width, height))
+    ImageDraw.Draw(view).rectangle((0, round(height * CARD_AREA[1]), width, height), fill=0)
+    return view
+
+
+def in_view(image) -> float:
+    """The share of the picture's detail (its edges: faces, figures, things) that the TV shows,
+    0 to 1. A subject on the right scores high; one on the left, under the dark fade, or low
+    behind the rows scores low. Plain sky and fog carry little detail either way. A picture
+    that is murky where the TV shows it (under VIEW_DIM) scores 0."""
+    from PIL import ImageChops, ImageFilter, ImageOps, ImageStat
+
+    view = view_weights()
+    w, h = view.size
+    grey = ImageOps.fit(image.convert("L"), (w, h))
+    # multiply scales by 1/255, so this weighted average is already 0 to 1
+    light = ImageStat.Stat(ImageChops.multiply(grey, view)).sum[0] / ImageStat.Stat(view).sum[0]
+    if light < VIEW_DIM:
+        return 0.0
+    edges = grey.filter(ImageFilter.FIND_EDGES).crop((1, 1, w - 1, h - 1))
+    total = ImageStat.Stat(edges).sum[0]
+    seen = ImageStat.Stat(ImageChops.multiply(edges, view.crop((1, 1, w - 1, h - 1)))).sum[0]
+    return seen / total if total else 0.0
+
+
+def shows_subject(data: bytes, small_logo: bool = False) -> float:
+    """How much of a backdrop's subject the TV shows (in_view), after the cards' checks: raises
+    ValueError for a picture no card or hero should use."""
+    from PIL import Image, ImageOps
+
+    with Image.open(io.BytesIO(data)) as opened:
+        source = opened.convert("RGB")
+    vet(ImageOps.fit(source, CARD_SIZE, Image.Resampling.LANCZOS), small_logo)
+    return in_view(source)
+
+
+def by_subject(found: list[tuple[float, bytes]]) -> list[bytes]:
+    """Backdrops in the order to use them: the most of the subject in view first, with the best
+    voted one (first found) ahead unless another shows VOTE_EDGE more."""
+    order = sorted(
+        range(len(found)), key=lambda i: found[i][0] + (VOTE_EDGE if i == 0 else 0), reverse=True
+    )
+    return [found[i][1] for i in order]
+
+
 def boxed(image) -> bool:
     """True for a small picture set in the middle of flat bars (a framed Beetlejuice portrait
     on black): the outer fifths on both sides are one flat tone, so the card looks empty."""
@@ -1078,17 +1132,18 @@ def top10_hero(meta: dict, kind: str, deadline: float) -> tuple[bytes | None, by
     urls = backdrops_of(imdb, kind)
     if own := https(meta.get("background")):
         urls.append(own)
-    hero = None
+    found: list[tuple[float, bytes]] = []
     for url in urls:
-        if time.monotonic() > deadline:
-            return None, None
-        try:
-            hero = plain_hero(fetch(url))
+        if len(found) >= PICK_FROM or time.monotonic() > deadline:
             break
+        try:
+            data = fetch(url)
+            found.append((shows_subject(data), data))
         except (*FETCH_ERRORS, UnidentifiedImageError, ValueError):
             continue
-    if hero is None:
+    if not found:
         return None, None  # the TV keeps the list's own picture and title art
+    hero = plain_hero(by_subject(found)[0])
     data = None
     if english(meta) and not names_a_genre(str(meta.get("name", ""))):
         if imdb in TMDB_LOGOS:  # TMDB answered: its English art or none
@@ -1163,16 +1218,19 @@ def draw_from(
     meta: dict | None = None,
     need_art: bool = False,
 ) -> bool:
-    """Draw the card, its hero and its focus title from the first backdrop that loads. Only
-    download and picture problems move on to the next source; anything else (a missing font or
-    logo) stops the run."""
+    """Draw the card, its hero and its focus title. Of the first PICK_FROM backdrops that load
+    and pass the checks, the one that shows the most of its subject beside the TV's fades is
+    used (by_subject). Only download and picture problems move on to the next source; anything
+    else (a missing font or logo) stops the run."""
     from PIL import UnidentifiedImageError
 
     art: bytes | None = None
     fetched = False
+    found: list[tuple[float, bytes]] = []
+    small_logo = bool(card.get("logo") and not card.get("tile"))
     for url in urls:
-        if deadline is not None and time.monotonic() > deadline:
-            return False
+        if len(found) >= PICK_FROM or (deadline is not None and time.monotonic() > deadline):
+            break
         try:
             data = fetch(url)
         except FETCH_ERRORS:
@@ -1194,6 +1252,11 @@ def draw_from(
             fetched = True
             if need_art and art is None:
                 return False  # no usable title art: try the next title
+        try:
+            found.append((shows_subject(data, small_logo), data))
+        except (UnidentifiedImageError, ValueError):
+            continue
+    for data in by_subject(found):
         shown: dict = {}
         try:
             pictures = render(data, card["name"], card.get("logo"), art, card.get("tile"), shown)
@@ -1232,8 +1295,8 @@ def poster_urls(meta: dict) -> list[str]:
 
 
 # raise when the cards' drawing or picture sources change, so every card redraws on the next run
-ART_DESIGN = "2026-12-25-apple-box"  # Apple-style focus title sizes, bright-behind-cards check
-TOP10_HERO = "a"  # raise when the top 10 big pictures' choice changes: all redrawn next run
+ART_DESIGN = "2026-12-25-subject-right"  # backdrops whose subject shows beside the TV's fades
+TOP10_HERO = "b"  # raise when the top 10 big pictures' choice changes: all redrawn next run
 TILE_STYLE = "c"  # raise when the tile design changes: c = tall Anton number, plain tile (Dec 25)
 
 
@@ -1599,9 +1662,10 @@ def run(
         and pick.get("kind") != "fallback"
         and history.get(cid, {}).get("fresh") == today
         and (out / "art" / f"{cid}.jpg").is_file()
-        # a new card design redraws every card at once instead of on tomorrow's change
-        and history.get("_design") == ART_DESIGN
     }
+    # a new card design redraws every card at once, today's titles first, instead of waiting
+    # for tomorrow's change
+    redesign = history.get("_design") != ART_DESIGN
     # and their franchises, so a card that changes mid-day can't take a sequel of another card's
     held_franchises = {cid: franchise({"name": previous[cid].get("title", "")}) for cid in held}
 
@@ -1609,13 +1673,13 @@ def run(
         """The top 10's titles and franchises, unless this card may share them."""
         return (set(), set()) if card.get("top10_ok") else (top_used, top_keys)
 
-    def keep(card: dict, titles: list[dict]) -> bool:
-        """Keep today's title on this card, if it still belongs there."""
+    def still_holds(card: dict, titles: list[dict]) -> dict | None:
+        """Today's title for this card, if it still belongs there."""
         cid = card["id"]
         imdb = held.get(cid)
         top_ids, top_franchises = off_limits(card)
         if not imdb or imdb in used or imdb in top_ids:
-            return False
+            return None
         if card.get("pool"):
             name = next((n for i, n in card["pool"] if i == imdb), "")
             meta = {"name": name}
@@ -1623,13 +1687,22 @@ def run(
             # still in the part of its lists the card reads (they rank about 20 to a page)
             found = {imdb_of(m): m for m in titles}
             if imdb not in found:
-                return False
+                return None
             meta = found[imdb]
         if franchise(meta) & (franchises | top_franchises):
+            return None
+        return meta
+
+    def keep(card: dict, titles: list[dict]) -> bool:
+        """Keep today's title and picture on this card, if it still belongs there (not on a
+        new design day: the title is drawn again)."""
+        cid = card["id"]
+        meta = still_holds(card, titles)
+        if meta is None or redesign:
             return False
         picks[cid] = previous[cid]
         franchises.update(franchise(meta))
-        used.add(imdb)
+        used.add(held[cid])
         return True
 
     # seasons first, so their hand-picked title is theirs and the lists pick around it
@@ -1704,6 +1777,9 @@ def run(
             # a few refused backdrops (white, framed, too dark) must not leave a card stuck
             # with a key, more tries: brand-new films often have only titled backdrops at first
             tried = (strict + backup)[: 20 if key else 14]
+            if redesign and (today_meta := still_holds(card, titles)) is not None:
+                # a new design: today's title drawn again first, so titles don't change with it
+                tried = [today_meta] + [m for m in tried if imdb_of(m) != held[cid]]
             answers: dict[str, tuple[list[str], bool | None]] = {}
             # a category card first tries its best few titles for one whose English title art
             # shows (a row with art on some cards and not on others looks like two designs),
@@ -1748,6 +1824,8 @@ def run(
             problems.append(f"{cid}: ran out of time")
         if done:
             used.add(picks[cid]["imdb"])
+            if picks[cid]["imdb"] == held.get(cid):
+                continue  # today's title drawn again for a new design: already in its history
             history[cid] = {
                 "recent": ([picks[cid]["imdb"]] + past.get("recent", []))[:HISTORY_DAYS],
                 "names": ([picks[cid]["title"]] + past.get("names", []))[:HISTORY_DAYS],
