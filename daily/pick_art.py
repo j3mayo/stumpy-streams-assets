@@ -59,6 +59,10 @@ LOGO_LINK = re.compile(
 TOP10_ADDON = "community.stumpy.top10"
 TOP10_TILE = (960, 540)  # 16:9, the same height as every other row on the home screen
 TOP10_GROUND = (36, 36, 36)  # NuvioTV's card colour (#242424, Theme.kt), so no edge shows
+# the number's height as a share of the tile's (owner, Dec 26: 80% looked too big)
+TOP10_NUMBER = 0.52
+TOP10_NUMBER_ROOM = 0.22  # the strip the number stands in, as a share of the tile's width
+TOP10_PICTURE = 0.81  # the picture's share of the width, melting into the strip
 # daytime and late-night TV, which makes poor card art (TMDB and TVDB name them differently)
 SKIP_GENRES = {"Soap", "Talk", "Talk Show", "News", "Reality", "Game Show"}
 ENGLISH = {"en", "eng"}
@@ -1379,7 +1383,8 @@ def poster_urls(meta: dict) -> list[str]:
 # raise when the cards' drawing or picture sources change, so every card redraws on the next run
 ART_DESIGN = "2026-12-26-name-only"  # card names alone, no film title art above them
 TOP10_HERO = "b"  # raise when the top 10 big pictures' choice changes: all redrawn next run
-TILE_STYLE = "w"  # raise when the tile design changes: w = wide 16:9 tile (Dec 26)
+# raise when the tile design changes: w = wide 16:9 tile, x = smaller number (Dec 26)
+TILE_STYLE = "x"
 
 
 def rank_number(rank: int, height: int, room: int):
@@ -1463,7 +1468,7 @@ def wide_tile(rank: int, picture: bytes, art: bytes | None = None, poster: bool 
     tile = Image.new("RGB", (w, h), TOP10_GROUND)
     with Image.open(io.BytesIO(picture)) as opened:
         source = opened.convert("RGB")
-    bw = round(w * 0.74)  # the picture's share; the number stands in the rest
+    bw = round(w * TOP10_PICTURE)  # the picture's share; the number stands in the rest
     if poster:
         back = ImageOps.fit(source, (bw, h), Image.Resampling.LANCZOS)
         back = back.filter(ImageFilter.GaussianBlur(28))
@@ -1475,15 +1480,17 @@ def wide_tile(rank: int, picture: bytes, art: bytes | None = None, poster: bool 
         # the subject sits right of centre on the chosen backdrops (in_view), so keep that side
         back = ImageOps.fit(source, (bw, h), Image.Resampling.LANCZOS, centering=(0.62, 0.45))
     tile.paste(back, (w - bw, 0))
-    # the picture melts into the card colour under the number, and darkens toward the bottom
-    ground = Image.new("RGB", (bw, h), TOP10_GROUND)
-    tile.paste(ground, (w - bw, 0), ramp(bw, [(0, 255), (0.28, 120), (0.5, 0)]).resize((bw, h)))
+    # the picture darkens toward the bottom, then melts into the card colour under the number
+    # (in that order, so its left edge meets the strip with no lighter band)
     # turned a quarter clockwise, the strip's start is at the top
     shade = ramp(h, [(0, 0), (0.55, 0), (1, 150)]).transpose(Image.Transpose.ROTATE_270)
     shade = shade.resize((bw, h))
     tile.paste(Image.new("RGB", (bw, h), (0, 0, 0)), (w - bw, 0), shade)
-    number, pad = rank_number(rank, round(h * 0.80), round(w * 0.30))
-    x = round(w * 0.30) - number.width + pad
+    ground = Image.new("RGB", (bw, h), TOP10_GROUND)
+    tile.paste(ground, (w - bw, 0), ramp(bw, [(0, 255), (0.28, 120), (0.5, 0)]).resize((bw, h)))
+    room = round(w * TOP10_NUMBER_ROOM)
+    number, pad = rank_number(rank, round(h * TOP10_NUMBER), room)
+    x = room - number.width + pad
     y = h - number.height + pad - round(h * 0.07)
     tile.paste(number, (x, y), number)
     logo = open_art(art)
