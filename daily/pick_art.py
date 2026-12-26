@@ -99,6 +99,9 @@ DARK_ART = 3.6  # one-colour art darker than this against the dark fade (John Wi
 PLATE = 0.85  # title art filling more of its box than this is a sign or a block, not letters
 HAZE = 0.6  # title art with more than this share half see-through is haze or glow
 FOCUS_BOX = 2.2  # the app fits focus titles into a 220 by 100 dp box, bottom left
+# the film's own title art small above the card name, on the card and its focus title: off since
+# Dec 26, 2026 (owner: "looks odd"); the card name stands alone. The Top 10 keeps its title art.
+CARD_TITLE_ART = False
 PICK_FROM = 4  # the best-voted backdrops that pass the checks: the one whose subject shows wins
 VOTE_EDGE = 0.06  # the best-voted one keeps its place unless another shows this much more
 VIEW_DIM = 0.15  # darker than this where the TV shows it: murky (a dark window), never preferred
@@ -1228,7 +1231,8 @@ def draw_from(
     from PIL import UnidentifiedImageError
 
     art: bytes | None = None
-    fetched = False
+    fetched = not CARD_TITLE_ART  # with card title art off, none is looked up
+    need_art = need_art and CARD_TITLE_ART
     found: list[tuple[float, bytes]] = []
     small_logo = bool(card.get("logo") and not card.get("tile"))
     for url in urls:
@@ -1298,7 +1302,7 @@ def poster_urls(meta: dict) -> list[str]:
 
 
 # raise when the cards' drawing or picture sources change, so every card redraws on the next run
-ART_DESIGN = "2026-12-25-subject-right"  # backdrops whose subject shows beside the TV's fades
+ART_DESIGN = "2026-12-26-name-only"  # card names alone, no film title art above them
 TOP10_HERO = "b"  # raise when the top 10 big pictures' choice changes: all redrawn next run
 TILE_STYLE = "c"  # raise when the tile design changes: c = tall Anton number, plain tile (Dec 25)
 
@@ -1772,7 +1776,7 @@ def run(
             key = tmdb_key()
             pictures: dict[str, list[str]] = {}
             # the next film whose title art shows, like the other cards; any film if none does
-            for need_art in (True, False):
+            for need_art in (True, False) if CARD_TITLE_ART else (False,):
                 for imdb, name in pool[start:] + pool[:start]:
                     if imdb in others or franchise({"name": name}) & blocked:
                         continue
@@ -1825,7 +1829,7 @@ def run(
             # a category card first tries its best few titles for one whose English title art
             # shows (a row with art on some cards and not on others looks like two designs),
             # then takes any title
-            for need_art in [True, False] if not card.get("logo") else [False]:
+            for need_art in [True, False] if CARD_TITLE_ART and not card.get("logo") else [False]:
                 for meta in tried[:8] if need_art else tried:
                     imdb = imdb_of(meta) or ""
                     urls = image_urls(meta)
