@@ -93,6 +93,24 @@
    "max_age": 5
   },
   {
+   "id": "rising",
+   "name": "Rising",
+   "fallback": "tt1745960",
+   "lists": [
+    [
+     "movie",
+     "mdblist.official.trending.movies"
+    ],
+    [
+     "series",
+     "mdblist.official.trending.series"
+    ]
+   ],
+   "rotate": 3,
+   "pages": 2,
+   "top10_ok": true
+  },
+  {
    "id": "new-releases",
    "name": "New Releases",
    "fallback": "tt18224594",
@@ -189,6 +207,25 @@
    "max_age": 1
   },
   {
+   "id": "most-anticipated",
+   "name": "Most Anticipated",
+   "fallback": "tt15239678",
+   "lists": [
+    [
+     "movie",
+     "mdblist.official.anticipated.movies"
+    ],
+    [
+     "series",
+     "mdblist.official.anticipated.series"
+    ]
+   ],
+   "rotate": 3,
+   "pages": 2,
+   "top10_ok": true,
+   "unrated_ok": true
+  },
+  {
    "id": "critics-picks",
    "name": "Critics' Picks",
    "fallback": "tt15398776",
@@ -244,6 +281,36 @@
     [
      "series",
      "tmdb.discover.series.everyone_s_seen_it.stumpy01"
+    ]
+   ],
+   "rotate": 5,
+   "pages": 2
+  },
+  {
+   "id": "movies-everyones-seen",
+   "name": "Movies Everyone's Seen",
+   "fallback": "tt0109830",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.movies_everyone_s_seen.stumpy01"
+    ]
+   ],
+   "rotate": 5,
+   "pages": 2
+  },
+  {
+   "id": "true-stories",
+   "name": "True Stories",
+   "fallback": "tt1285016",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.true_stories.stumpy01"
+    ],
+    [
+     "series",
+     "tmdb.discover.series.true_stories.stumpy01"
     ]
    ],
    "rotate": 5,
