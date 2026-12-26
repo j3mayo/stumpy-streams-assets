@@ -51,7 +51,8 @@
    ],
    "rotate": 3,
    "pages": 2,
-   "top10_ok": true
+   "top10_ok": true,
+   "focus": true
   },
   {
    "id": "popular-this-week",

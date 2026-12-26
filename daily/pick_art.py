@@ -29,6 +29,7 @@ import hashlib
 import http.client
 import io
 import json
+import math
 import os
 import re
 import sys
@@ -56,7 +57,7 @@ LOGO_LINK = re.compile(
     r"|images\.metahub\.space)/[A-Za-z0-9._/-]{1,300}"
 )
 TOP10_ADDON = "community.stumpy.top10"
-TOP10_SIZE = 720  # square tiles, like the numbered rows on the big streaming apps
+TOP10_TILE = (960, 540)  # 16:9, the same height as every other row on the home screen
 TOP10_GROUND = (36, 36, 36)  # NuvioTV's card colour (#242424, Theme.kt), so no edge shows
 # daytime and late-night TV, which makes poor card art (TMDB and TVDB name them differently)
 SKIP_GENRES = {"Soap", "Talk", "Talk Show", "News", "Reality", "Game Show"}
@@ -890,13 +891,12 @@ def size_art(art, w: int, h: int):
     return fit_art(art, w * 0.30, h * 0.17)
 
 
-def letter(image, name: str, logo: str | None = None, art_data: bytes | None = None):
-    """The card's name (or service logo) bottom left, over a dark fade made stronger where the
-    picture is bright, so the name always reads."""
-    from PIL import Image, ImageDraw
+def name_fade(card):
+    """The dark fade under a card's name, as a mask: made stronger where the picture is bright,
+    so the name always reads."""
+    from PIL import Image
 
-    w, h = image.size
-    card = image.convert("RGB")
+    w, h = card.size
     under = brightness(card, (0, round(h * 0.62), round(w * 0.62), h))
     strength = min(1.0, 0.92 + max(0.0, under - 0.35))
     fade = Image.new("L", (w, h))
@@ -909,7 +909,20 @@ def letter(image, name: str, logo: str | None = None, art_data: bytes | None = N
         for x in range(w):
             # a little darker on the left, where the name sits
             px[x, y] = round(255 * min(1.0, v**1.3 * strength + max(0.0, 0.4 - x / w) * v))
-    card = Image.composite(Image.new("RGB", (w, h), (8, 8, 8)), card, fade)
+    return fade
+
+
+FADE_INK = (8, 8, 8)
+
+
+def letter(image, name: str, logo: str | None = None, art_data: bytes | None = None):
+    """The card's name (or service logo) bottom left, over a dark fade made stronger where the
+    picture is bright, so the name always reads."""
+    from PIL import Image, ImageDraw
+
+    w, h = image.size
+    card = image.convert("RGB")
+    card = Image.composite(Image.new("RGB", (w, h), FADE_INK), card, name_fade(card))
     pad = round(w * 0.06)  # clear of the tile's rounded corners and TV overscan
     if logo:
         mark = service_logo(logo, w, h)
@@ -936,6 +949,68 @@ def letter(image, name: str, logo: str | None = None, art_data: bytes | None = N
             card.paste(art, (x, y), art)
             card.info["title_art"] = True
     return card
+
+
+FOCUS_LOOP_SIZE = (640, 360)  # larger than the card ever shows on a 1080p TV (about 420 wide)
+FOCUS_LOOP_SECONDS = 8.0  # in for half, back out for half: one slow breath
+FOCUS_LOOP_FPS = 20
+FOCUS_ZOOM = 0.05  # how far the picture pushes in at the top of the breath
+FOCUS_CENTRE = (0.6, 0.45)  # toward the subject, which the chosen backdrops keep right of centre
+
+
+def focus_loop(hero: bytes, name: str) -> bytes:
+    """The card's focus animation (NuvioTV's folder focusGifUrl, an animated WebP it loops and
+    fades in over the card in 200 ms when the card takes focus): the card's own picture slowly
+    pushes in and settles back while the name and its fade stay still. The first frame is the
+    card itself, so the hand-over can't be seen, and the last flows back into the first.
+
+    Drawn from the card's 1920x1080 hero (the same picture, cut the same way), so each frame is
+    magnified from more detail than the card has and the slow motion stays smooth."""
+    from PIL import Image, ImageDraw
+
+    w, h = CARD_SIZE
+    with Image.open(io.BytesIO(hero)) as opened:
+        source = opened.convert("RGB")
+    first = source.resize((w, h), Image.Resampling.LANCZOS)
+    fade = name_fade(first)
+    ink = Image.new("RGB", (w, h), FADE_INK)
+    font = title_font(name, w, h)
+    pad = round(w * 0.06)
+    baseline = round(h - pad * 0.75)
+    sw, sh = source.size
+    cx, cy = sw * FOCUS_CENTRE[0], sh * FOCUS_CENTRE[1]
+    count = round(FOCUS_LOOP_SECONDS * FOCUS_LOOP_FPS)
+    frames = []
+    for i in range(count):
+        # eased both ways: still at the ends of the breath, never a jolt at the loop
+        zoom = 1 + FOCUS_ZOOM * (1 - math.cos(2 * math.pi * i / count)) / 2
+        if i == 0:
+            picture = first
+        else:
+            moved = source.transform(
+                (sw, sh),
+                Image.Transform.AFFINE,
+                (1 / zoom, 0, cx - cx / zoom, 0, 1 / zoom, cy - cy / zoom),
+                resample=Image.Resampling.BICUBIC,
+            )
+            picture = moved.resize((w, h), Image.Resampling.LANCZOS)
+        frame = Image.composite(ink, picture, fade)
+        ImageDraw.Draw(frame).text(
+            (pad, baseline), display(name), font=font, fill=(255, 255, 255), anchor="ls"
+        )
+        frames.append(frame.resize(FOCUS_LOOP_SIZE, Image.Resampling.LANCZOS))
+    out = io.BytesIO()
+    frames[0].save(
+        out,
+        "WEBP",
+        save_all=True,
+        append_images=frames[1:],
+        duration=round(1000 / FOCUS_LOOP_FPS),
+        loop=0,
+        quality=72,
+        method=4,
+    )
+    return out.getvalue()
 
 
 def rgb(color: str) -> tuple[int, int, int]:
@@ -1304,33 +1379,20 @@ def poster_urls(meta: dict) -> list[str]:
 # raise when the cards' drawing or picture sources change, so every card redraws on the next run
 ART_DESIGN = "2026-12-26-name-only"  # card names alone, no film title art above them
 TOP10_HERO = "b"  # raise when the top 10 big pictures' choice changes: all redrawn next run
-TILE_STYLE = "c"  # raise when the tile design changes: c = tall Anton number, plain tile (Dec 25)
+TILE_STYLE = "w"  # raise when the tile design changes: w = wide 16:9 tile (Dec 26)
 
 
-def ranked_tile(rank: int, poster: bytes) -> bytes:
-    """A square top 10 tile: the poster flush to the right, top and bottom (the card's own
-    rounded corners shape that side), and the rank as a tall white number beside it, never
-    behind it, on a plain tile in the TV app's card colour (owner's pick, Dec 25 night)."""
-    from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+def rank_number(rank: int, height: int, room: int):
+    """The rank as a tall white Anton number with a thin dark outline and a soft shadow, as an
+    RGBA layer. Every rank is sized to fit both the widest digit and a narrowed 10 in room, so
+    all ten numbers stand at one height (owner's call, Dec 25)."""
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-    n = TOP10_SIZE
-    with Image.open(io.BytesIO(poster)) as opened:
-        picture = opened.convert("RGB")
-    tile = Image.new("RGB", (n, n), TOP10_GROUND)
-    ph = n
-    pw = round(ph * 2 / 3)
-    px = n - pw
-    stroke = 4  # a thin dark outline; a soft shadow does the rest
-    gap = 22  # clear space between the number and the poster
-    room = px - gap - 14 - 2 * stroke
     text = str(rank)
-
     squeeze = 0.66  # a 10 is drawn narrower, so it can stand as tall as the single digits
+    stroke = max(2, height // 90)
 
-    def measure(size: int) -> tuple[ImageFont.FreeTypeFont, list[int], int, int]:
-        """The font at this size, each digit's drawn width, the 10's overlap, and the widest
-        any rank needs: every rank is sized to fit both the widest digit and a 10, so all
-        ten numbers stand at one height (owner's call, Dec 25)."""
+    def measure(size: int):
         font = ImageFont.truetype(str(NUMBER_FONT), size)
 
         def wide(d: str) -> int:
@@ -1341,25 +1403,26 @@ def ranked_tile(rank: int, poster: bytes) -> bytes:
         ten = round(wide("1") * squeeze) + round(wide("0") * squeeze) - overlap
         need = max(max(wide(d) for d in "023456789"), ten)
         scale = squeeze if len(text) > 1 else 1.0
-        widths = [round(wide(d) * scale) for d in text]
-        return font, widths, overlap if len(text) > 1 else 0, need
+        return font, [round(wide(d) * scale) for d in text], overlap, need
 
-    top, bottom = 0, 0
-    size = 900
-    while size > 120:
-        font, widths, overlap, width = measure(size)
+    size = height * 2
+    while True:
+        font, widths, overlap, need = measure(size)
         _, top, _, bottom = font.getbbox("8")
-        if width <= room and bottom - top <= ph * 0.86:
+        if (need + 2 * stroke <= room and bottom - top <= height) or size <= 40:
             break
-        size -= 10
-    layer = Image.new("RGBA", (n, n))
-    x = px - gap - stroke - (sum(widths) - overlap * (len(text) - 1))
-    y = n - 18 - stroke - bottom
+        size -= 4
+    overlap = overlap if len(text) > 1 else 0
+    tall = bottom - top + 2 * stroke + 4
+    pad = max(8, height // 12)  # room for the shadow
+    width = sum(widths) - overlap * (len(text) - 1) + 2 * stroke + 4
+    layer = Image.new("RGBA", (width + 2 * pad, tall + 2 * pad))
+    x = pad
     for digit, w in zip(text, widths, strict=True):
         left, _, right, _ = (round(v) for v in font.getbbox(digit))
-        glyph = Image.new("RGBA", (right - left + 2 * stroke + 4, n))
+        glyph = Image.new("RGBA", (right - left + 2 * stroke + 4, tall))
         ImageDraw.Draw(glyph).text(
-            (stroke + 2 - left, y),
+            (stroke + 2 - left, stroke + 2 - top),
             digit,
             font=font,
             fill=(255, 255, 255),
@@ -1367,26 +1430,75 @@ def ranked_tile(rank: int, poster: bytes) -> bytes:
             stroke_fill=(0, 0, 0),
         )
         if w != right - left:
-            glyph = glyph.resize((w + 2 * stroke + 4, n), Image.Resampling.LANCZOS)
-        layer.alpha_composite(glyph, (max(0, x - stroke - 2), 0))
+            glyph = glyph.resize((w + 2 * stroke + 4, tall), Image.Resampling.LANCZOS)
+        layer.alpha_composite(glyph, (x, pad))
         x += w - overlap
-    shade = Image.new("RGBA", (n, n))
+    shade = Image.new("RGBA", layer.size)
     shade.paste((0, 0, 0, 170), (0, 0), layer)
-    shade = shade.filter(ImageFilter.GaussianBlur(12))
-    tile.paste(shade, (0, 6), shade)
-    tile.paste(layer, (0, 0), layer)
-    art = ImageOps.fit(picture, (pw, ph), Image.Resampling.LANCZOS)
-    mask = Image.new("L", (pw, ph), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, pw + 40, ph - 1), 12, fill=255)
-    # a soft shadow to the poster's left, where it meets the tile
-    shadow = Image.new("RGBA", (pw + 80, ph))
-    ImageDraw.Draw(shadow).rectangle((40, 0, pw + 80, ph), fill=(0, 0, 0, 153))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(24))
-    tile.paste(shadow, (px - 40, 0), shadow)
-    tile.paste(art, (px, 0), mask)
+    shade = shade.filter(ImageFilter.GaussianBlur(max(2, height // 40)))
+    out = Image.new("RGBA", layer.size)
+    out.alpha_composite(shade, (0, max(1, height // 70)))
+    out.alpha_composite(layer)
+    return out, pad
+
+
+def ramp(length: int, stops: Sequence[tuple[float, float]]):
+    """A one-pixel strip of alpha values along length, from (position, alpha) stops."""
+    from PIL import Image
+
+    strip = Image.new("L", (length, 1))
+    strip.putdata([round(_fade(i / max(1, length - 1), stops)) for i in range(length)])
+    return strip
+
+
+def wide_tile(rank: int, picture: bytes, art: bytes | None = None, poster: bool = False) -> bytes:
+    """A 16:9 top 10 tile, as tall as every other row (owner's pick, Dec 26: the square tiles
+    stood 45% taller): the rank as a tall white number on the TV app's card colour at the left,
+    the title's own big picture filling the rest, its English title art small bottom right.
+    With poster, the picture is the title's poster (no backdrop passed the checks): it stands
+    full height at the right over a blurred copy of itself."""
+    from PIL import Image, ImageFilter, ImageOps
+
+    w, h = TOP10_TILE
+    tile = Image.new("RGB", (w, h), TOP10_GROUND)
+    with Image.open(io.BytesIO(picture)) as opened:
+        source = opened.convert("RGB")
+    bw = round(w * 0.74)  # the picture's share; the number stands in the rest
+    if poster:
+        back = ImageOps.fit(source, (bw, h), Image.Resampling.LANCZOS)
+        back = back.filter(ImageFilter.GaussianBlur(28))
+        back = Image.blend(back, Image.new("RGB", back.size, TOP10_GROUND), 0.45)
+        pw = round(h * 2 / 3)
+        front = ImageOps.fit(source, (pw, h), Image.Resampling.LANCZOS)
+        back.paste(front, (bw - pw, 0))
+    else:
+        # the subject sits right of centre on the chosen backdrops (in_view), so keep that side
+        back = ImageOps.fit(source, (bw, h), Image.Resampling.LANCZOS, centering=(0.62, 0.45))
+    tile.paste(back, (w - bw, 0))
+    # the picture melts into the card colour under the number, and darkens toward the bottom
+    ground = Image.new("RGB", (bw, h), TOP10_GROUND)
+    tile.paste(ground, (w - bw, 0), ramp(bw, [(0, 255), (0.28, 120), (0.5, 0)]).resize((bw, h)))
+    # turned a quarter clockwise, the strip's start is at the top
+    shade = ramp(h, [(0, 0), (0.55, 0), (1, 150)]).transpose(Image.Transpose.ROTATE_270)
+    shade = shade.resize((bw, h))
+    tile.paste(Image.new("RGB", (bw, h), (0, 0, 0)), (w - bw, 0), shade)
+    number, pad = rank_number(rank, round(h * 0.80), round(w * 0.30))
+    x = round(w * 0.30) - number.width + pad
+    y = h - number.height + pad - round(h * 0.07)
+    tile.paste(number, (x, y), number)
+    logo = open_art(art)
+    if logo is not None and not poster:
+        logo = fit_art(logo, w * 0.40, h * 0.24)
+        lx, ly = w - logo.width - round(w * 0.05), h - logo.height - round(h * 0.08)
+        if stands_out(tile, logo, lx, ly):
+            glow = Image.new("RGBA", (logo.width + 40, logo.height + 40))
+            glow.paste((0, 0, 0, 170), (20, 20), logo)
+            glow = glow.filter(ImageFilter.GaussianBlur(8))
+            tile.paste(glow, (lx - 20, ly - 18), glow)
+            tile.paste(logo, (lx, ly), logo)
     out = io.BytesIO()
     # full colour detail: the default halves it, blurring coloured edges by the white number
-    tile.save(out, "JPEG", quality=88, optimize=True, progressive=True, subsampling=0)
+    tile.save(out, "JPEG", quality=86, optimize=True, progressive=True, subsampling=0)
     return out.getvalue()
 
 
@@ -1407,7 +1519,10 @@ def top10_item(
         "type": kind,
         "name": str(meta.get("name", ""))[:120],
         "poster": poster,
-        "posterShape": "square",
+        # the same tile when the TV opens a focused card wide, so the number stays (without
+        # it, the app swaps in a bare backdrop)
+        "landscapePoster": poster,
+        "posterShape": "landscape",
         "description": f"No. {rank} in {word} today. {about}"[:600].strip(),
     }
     if background:  # our own picks: the list's can be bright or carry text
@@ -1501,40 +1616,47 @@ def top_ten(
             # a new title, rank or tile design is a new link, so the apps fetch the new tile
             name = f"{cid}-{rank}-{imdb}-{TILE_STYLE}.jpg"
             path = folder / name
+            # its big picture and title art, drawn once per title and design: the tile is cut
+            # from the same picture, so the tile and the hero behind it always agree
+            hero_name = f"{cid}-{imdb}-hero-{TOP10_HERO}.jpg"
+            logo_name = f"{cid}-{imdb}-logo-{TOP10_HERO}.png"
+            hero_file, logo_file = folder / hero_name, folder / logo_name
             if not path.is_file():
                 if time.monotonic() > deadline:
-                    late = True  # out of time, not out of posters: don't renumber the chart
+                    late = True  # out of time, not out of pictures: don't renumber the chart
                     break
-                for url in poster_urls(meta):
-                    if time.monotonic() > deadline:
-                        late = True
-                        break
-                    try:
-                        path.write_bytes(ranked_tile(rank, fetch(url)))
-                        break
-                    except (*FETCH_ERRORS, UnidentifiedImageError):
-                        continue
+                if not hero_file.is_file():
+                    hero, art = top10_hero(meta, kind, deadline)
+                    if hero:
+                        hero_file.write_bytes(hero)
+                        if art:
+                            logo_file.write_bytes(art)
+                if hero_file.is_file():
+                    art_data = logo_file.read_bytes() if logo_file.is_file() else None
+                    path.write_bytes(wide_tile(rank, hero_file.read_bytes(), art_data))
+                else:
+                    # no backdrop passed the checks: the poster, standing in the tile
+                    for url in poster_urls(meta):
+                        if time.monotonic() > deadline:
+                            late = True
+                            break
+                        try:
+                            path.write_bytes(wide_tile(rank, fetch(url), poster=True))
+                            break
+                        except (*FETCH_ERRORS, UnidentifiedImageError):
+                            continue
                 if not path.is_file() and time.monotonic() > deadline:
                     late = True  # the last download ran past the limit
             if late:
                 break
             if not path.is_file():
-                continue  # no poster anywhere: the next title takes this rank
+                continue  # no picture anywhere: the next title takes this rank
             keep.add(name)
-            # its big picture and title art, drawn once per title and design
-            hero_name = f"{cid}-{imdb}-hero-{TOP10_HERO}.jpg"
-            logo_name = f"{cid}-{imdb}-logo-{TOP10_HERO}.png"
-            if not (folder / hero_name).is_file() and time.monotonic() < deadline:
-                hero, art = top10_hero(meta, kind, deadline)
-                if hero:
-                    (folder / hero_name).write_bytes(hero)
-                    if art:
-                        (folder / logo_name).write_bytes(art)
             background = logo = None
-            if (folder / hero_name).is_file():
+            if hero_file.is_file():
                 keep.add(hero_name)
                 background = f"{site}/top10/{hero_name}"
-                if (folder / logo_name).is_file():
+                if logo_file.is_file():
                     keep.add(logo_name)
                     logo = f"{site}/top10/{logo_name}"
             items.append(top10_item(meta, rank, kind, f"{site}/top10/{name}", background, logo))
@@ -1696,8 +1818,10 @@ def run(
             lists[key] = titles
         return lists[key]
 
-    # The job runs every few hours. A card keeps today's title while its lists still hold it,
-    # and changes as soon as they drop it; each new day brings a new title.
+    # The job runs every few hours. A card keeps today's title all day, even when its lists
+    # drop it, and changes only when the day turns over (DAY_STARTS_UTC, owner's call Dec 26,
+    # 2026): the TV app never rechecks a hero it holds in memory, so a card that changed mid-day
+    # showed one film while the hero behind it still showed the last one.
     # Today's titles are held for their own card, so another card can't take one meanwhile.
     held = {
         cid: pick["imdb"]
@@ -1718,25 +1842,21 @@ def run(
         """The top 10's titles and franchises, unless this card may share them."""
         return (set(), set()) if card.get("top10_ok") else (top_used, top_keys)
 
-    def still_holds(card: dict, titles: list[dict]) -> dict | None:
-        """Today's title for this card, if it still belongs there."""
+    def still_holds(card: dict, titles: list[dict], listed: bool = False) -> dict | None:
+        """Today's title for this card: kept all day, whatever its lists or the top 10 do
+        meanwhile. With listed, only while its lists still carry it, with their details (a new
+        design draws it again from them)."""
         cid = card["id"]
         imdb = held.get(cid)
-        top_ids, top_franchises = off_limits(card)
-        if not imdb or imdb in used or imdb in top_ids:
+        if not imdb or imdb in used:
             return None
         if card.get("pool"):
             name = next((n for i, n in card["pool"] if i == imdb), "")
-            meta = {"name": name}
-        else:
-            # still in the part of its lists the card reads (they rank about 20 to a page)
-            found = {imdb_of(m): m for m in titles}
-            if imdb not in found:
-                return None
-            meta = found[imdb]
-        if franchise(meta) & (franchises | top_franchises):
-            return None
-        return meta
+            return {"name": name}
+        found = {imdb_of(m): m for m in titles}
+        if imdb in found:
+            return found[imdb]
+        return None if listed else {"name": str(previous[cid].get("title", ""))}
 
     def keep(card: dict, titles: list[dict]) -> bool:
         """Keep today's title and picture on this card, if it still belongs there (not on a
@@ -1822,7 +1942,7 @@ def run(
             # a few refused backdrops (white, framed, too dark) must not leave a card stuck
             # with a key, more tries: brand-new films often have only titled backdrops at first
             tried = (strict + backup)[: 20 if key else 14]
-            if redesign and (today_meta := still_holds(card, titles)) is not None:
+            if redesign and (today_meta := still_holds(card, titles, listed=True)) is not None:
                 # a new design: today's title drawn again first, so titles don't change with it
                 tried = [today_meta] + [m for m in tried if imdb_of(m) != held[cid]]
             answers: dict[str, tuple[list[str], bool | None]] = {}
@@ -1933,6 +2053,7 @@ def run(
             data = title_logo(card["name"], card.get("logo"))
             if not logo.is_file() or logo.read_bytes() != data:
                 logo.write_bytes(data)
+    focus_loops(out, cards, history, deadline + FALLBACK_SECONDS)
     if base is None:
         problems.append("no addon link: every card is on its fallback")
         serious = True
@@ -1964,6 +2085,28 @@ def run(
     old.write_text(json.dumps(picks, indent=1, ensure_ascii=False) + "\n")
     history_file.write_text(json.dumps(history, indent=1) + "\n")
     return picks, problems, serious
+
+
+def focus_loops(out: Path, cards: list[dict], history: dict, deadline: float) -> None:
+    """Each focus card's animation (focus/<id>.webp), drawn again only when its hero changed,
+    so a kept card keeps the same file. Late in the run, the last one stays until next time."""
+    saved = history.get("_focus")
+    drawn: dict = saved if isinstance(saved, dict) else {}
+    for card in cards:
+        hero = out / "hero" / f"{card['id']}.jpg"
+        if not card.get("focus") or card.get("logo") or not hero.is_file():
+            continue
+        data = hero.read_bytes()
+        mark = hashlib.sha256(data).hexdigest()[:16]
+        loop = out / "focus" / f"{card['id']}.webp"
+        if drawn.get(card["id"]) == mark and loop.is_file():
+            continue
+        if time.monotonic() > deadline:
+            continue
+        loop.parent.mkdir(parents=True, exist_ok=True)
+        loop.write_bytes(focus_loop(data, card["name"]))
+        drawn[card["id"]] = mark
+    history["_focus"] = drawn
 
 
 def stamp(out: Path, now: int | None = None) -> bool:
