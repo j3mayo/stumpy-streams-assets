@@ -6,15 +6,16 @@ good titles (English, well rated, real art, nothing another card or the same fra
 shows, nothing this card showed in its last few days, and where possible nothing any card showed
 in the last three days) and draws the first one. A card keeps today's title while its lists still
 hold it, and changes as soon as they drop it; each new day brings a new one. Seasons draw from a
-hand-picked pool instead, changing weekly. It writes into the output folder:
+hand-picked pool instead, a new film every 2 days. It writes into the output folder:
 - art/<id>.jpg: the card, 960x540, today's backdrop with the card's name (or service logo) on it
 - hero/<id>.jpg: the plain backdrop, 1920x1080, for the TV app's full-screen backdrop on focus
 - logo/<id>.png: the card's name (or service logo) alone, for the TV app's title over that backdrop
 - picks.json: which title each card shows today
 - history.json: what each card showed lately, so it keeps changing
 
-The workflow publishes the folder on GitHub Pages at fixed links, so the cards change by
-themselves with no new import.
+The workflow keeps the folder on the assets repo's "daily" branch, which the apps read through
+fixed raw GitHub links, so the cards change by themselves with no new import. GitHub Pages serves
+the Stumpy Top 10 addon from top10/.
 
 The addon link holds the owner's keys. It comes from the STUMPY_METADATA_URL secret and is never
 printed: messages name the card and the error type only. When a card's lists fail, yesterday's
@@ -104,8 +105,10 @@ VIEW_DIM = 0.15  # darker than this where the TV shows it: murky (a dark window)
 REGION = "US"  # where the service lists come from, for checking what each service includes
 FETCH_SECONDS = 15
 RUN_SECONDS = 9 * 60  # the workflow is stopped at 15 minutes; leave time to publish
+FALLBACK_SECONDS = 90  # past that, a card with no picture at all may still draw its fallback
 MAX_BYTES = 15_000_000
 HISTORY_DAYS = 14
+HISTORY_PICKS = 40  # a card's remembered picks: several a day when its lists move fast
 DAY_STARTS_UTC = 9  # a card's day turns over at 9:00 UTC (4 or 5 am Eastern), not at 7 pm
 SHOWN_DAYS = 3  # a title any card showed this many days back goes to the back of the queue
 HOP_DAYS = 7  # a title one card showed stays off every other card this long
@@ -1480,6 +1483,7 @@ def top_ten(
             continue
         items: list[dict] = []
         keep: set[str] = set()
+        late = False
         for meta in metas:
             imdb = imdb_of(meta) if isinstance(meta, dict) else None
             if not imdb or not meta.get("name") or imdb in {i["id"] for i in items}:
@@ -1494,14 +1498,20 @@ def top_ten(
             name = f"{cid}-{rank}-{imdb}-{TILE_STYLE}.jpg"
             path = folder / name
             if not path.is_file():
+                if time.monotonic() > deadline:
+                    late = True  # out of time, not out of posters: don't renumber the chart
+                    break
                 for url in poster_urls(meta):
                     if time.monotonic() > deadline:
+                        late = True
                         break
                     try:
                         path.write_bytes(ranked_tile(rank, fetch(url)))
                         break
                     except (*FETCH_ERRORS, UnidentifiedImageError):
                         continue
+            if late:
+                break
             if not path.is_file():
                 continue  # no poster anywhere: the next title takes this rank
             keep.add(name)
@@ -1524,13 +1534,17 @@ def top_ten(
             items.append(top10_item(meta, rank, kind, f"{site}/top10/{name}", background, logo))
             if len(items) == 10:
                 break
+        catalog_file = folder / "catalog" / kind / f"{cid}.json"
+        if late and catalog_file.is_file():
+            # a half-drawn chart would show wrong numbers: yesterday's stays until the next run
+            problems.append(f"{cid}: ran out of time, kept the last chart")
+            continue
         if not items:
             problems.append(f"{cid}: no titles could be drawn, kept yesterday's")
             failed = True
             continue
         if len(items) < 10:
             problems.append(f"{cid}: only {len(items)} titles")
-        catalog_file = folder / "catalog" / kind / f"{cid}.json"
         catalog_file.parent.mkdir(parents=True, exist_ok=True)
         catalog_file.write_text(json.dumps({"metas": items}, indent=1, ensure_ascii=False) + "\n")
         # the job's own tiles that dropped out of today's top 10
@@ -1548,6 +1562,23 @@ def backdrops_of(imdb: str, kind: str = "movie") -> list[str]:
     if key := tmdb_key():
         urls = tmdb_backdrops({"imdb_id": imdb, "type": kind}, key)[0] + urls
     return urls
+
+
+def rotation_window(past: dict, rotate: int, today: int) -> int:
+    """How many of a card's latest picks fall inside its rotation (What's New 3 days, genres 7):
+    counted in days, so a day with several mid-day changes doesn't shorten it. Picks saved
+    before days were kept count one a day, as they used to."""
+    recent = past.get("recent", [])
+    saved = past.get("days")
+    days: list = saved if isinstance(saved, list) else []
+    window = 0
+    for index in range(len(recent)):
+        day = days[index] if index < len(days) else None
+        inside = today - day < rotate if isinstance(day, int) else index < rotate - 1
+        if not inside:
+            break
+        window += 1
+    return window
 
 
 def check_files(cards: list[dict]) -> None:
@@ -1709,7 +1740,7 @@ def run(
     for card in sorted(cards, key=lambda c: not c.get("pool")):
         cid = card["id"]
         past = history.get(cid, {})
-        window = max(0, card.get("rotate", 1) - 1)
+        window = rotation_window(past, card.get("rotate", 1), today)
         recent = past.get("recent", [])[:window]
         # nor the same franchise this card showed lately (no two Mission: Impossible days running)
         own = {k for n in past.get("names", [])[:window] for k in franchise({"name": n})}
@@ -1826,13 +1857,18 @@ def run(
             used.add(picks[cid]["imdb"])
             if picks[cid]["imdb"] == held.get(cid):
                 continue  # today's title drawn again for a new design: already in its history
+            older = past.get("recent", [])
+            saved = past.get("days")
+            days: list = saved if isinstance(saved, list) else []
+            days = (days + [None] * len(older))[: len(older)]  # older history has no days
             history[cid] = {
-                "recent": ([picks[cid]["imdb"]] + past.get("recent", []))[:HISTORY_DAYS],
-                "names": ([picks[cid]["title"]] + past.get("names", []))[:HISTORY_DAYS],
+                "recent": ([picks[cid]["imdb"]] + older)[:HISTORY_PICKS],
+                "names": ([picks[cid]["title"]] + past.get("names", []))[:HISTORY_PICKS],
                 "keys": (
                     [today_keys.get(cid) or sorted(franchise({"name": picks[cid]["title"]}))]
                     + past.get("keys", [])
-                )[:HISTORY_DAYS],
+                )[:HISTORY_PICKS],
+                "days": ([today] + days)[:HISTORY_PICKS],
                 "fresh": today,
             }
             continue
@@ -1844,7 +1880,16 @@ def run(
             problems.append(f"{cid}: kept yesterday's picture ({stale} days old)")
             serious |= stale >= 2
             continue
-        if draw_from(out, card, backdrops_of(card["fallback"]), imdb=card["fallback"]):
+        if time.monotonic() > deadline + FALLBACK_SECONDS:
+            problems.append(f"{cid}: no picture at all (out of time)")
+            serious = True
+        elif draw_from(
+            out,
+            card,
+            backdrops_of(card["fallback"]),
+            deadline + FALLBACK_SECONDS,
+            imdb=card["fallback"],
+        ):
             picks[cid] = {"imdb": card["fallback"], "title": "", "kind": "fallback"}
             used.add(card["fallback"])
             # a card on its fallback counts as failing since its last real pick, so a card

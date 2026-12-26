@@ -2,9 +2,10 @@
 # Lives in j3mayo/stumpy-streams-assets as .github/workflows/daily-art.yml; the source of truth
 # is tools/daily/ in the private stream-setup repo (copy it over with tools/daily/publish.sh).
 #
-# The pictures are served by GitHub Pages at fixed links (Nuvio's cards point there), and kept on
-# the "daily" branch too, which is replaced each run by one commit, so the repo never grows and
-# the next run can start from these pictures and their history.
+# The card pictures are served from the "daily" branch through raw GitHub links (Nuvio's cards
+# point there: a raw link keeps its ETag while the bytes stay the same). That branch is replaced
+# each run by one commit, so the repo never grows and the next run starts from these pictures and
+# their history. GitHub Pages serves the Stumpy Top 10 addon (and copies of the pictures).
 # The STUMPY_METADATA_URL secret holds the owner's addon link (with his keys). The script never
 # prints it, and the log hides it and its shortened form. Never add a pull_request_target trigger.
 name: Daily card art
@@ -66,24 +67,8 @@ jobs:
           if [ -n "$FANART_API_KEY" ]; then echo "::add-mask::$FANART_API_KEY"; fi
           python daily/pick_art.py daily/cards.json out || echo "failed=true" >> "$GITHUB_OUTPUT"
 
-      # Only the pictures (and the Top 10 addon) are published, with the modified times pick_art.py gave them (Pages
-      # builds each ETag from them), so an unchanged picture is not downloaded again. Publish when
-      # a picture changed, once a day regardless, and on a manual run.
-      - name: Gather the pictures
-        if: steps.draw.outputs.publish == 'true' || github.event_name == 'workflow_dispatch'
-        run: |
-          mkdir site
-          cp -a out/art out/hero out/logo site/
-          # the Stumpy Top 10 addon: its manifest, two catalogs and their numbered tiles
-          if [ -d out/top10 ]; then cp -a out/top10 site/; fi
-      - if: steps.draw.outputs.publish == 'true' || github.event_name == 'workflow_dispatch'
-        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        with:
-          path: site
-      - if: steps.draw.outputs.publish == 'true' || github.event_name == 'workflow_dispatch'
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-
-      # saved only after a successful publish, so a failed deploy is retried on the next run
+      # saved before Pages, because the TV reads the cards from this branch: a Pages outage must
+      # not freeze the cards or lose their history
       - name: Keep these pictures for the next run
         env:
           GH_TOKEN: ${{ github.token }}
@@ -96,8 +81,37 @@ jobs:
           git commit -q -m "Card art for $(date -u +%F)"
           git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" daily
 
+      # Pages is published again whenever its copy is not this run's, so a failed deploy is
+      # retried on the next run (Pages keeps the stamp file of its last good publish)
+      - name: Check what Pages has
+        id: pages
+        run: |
+          want=$(sha256sum out/stamps.json | cut -d' ' -f1)
+          site="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+          have=$(curl -fsS --max-time 20 "$site/published.txt" || echo none)
+          if [ "$want" != "$have" ]; then echo "stale=true" >> "$GITHUB_OUTPUT"; fi
+
+      # Only the pictures (and the Top 10 addon) are published, with the modified times pick_art.py gave them (Pages
+      # builds each ETag from them), so an unchanged picture is not downloaded again. Publish when
+      # a picture changed, once a day regardless, when Pages has an older copy, and on a manual run.
+      - name: Gather the pictures
+        if: steps.draw.outputs.publish == 'true' || steps.pages.outputs.stale == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          mkdir site
+          cp -a out/art out/hero out/logo site/
+          # the Stumpy Top 10 addon: its manifest, two catalogs and their numbered tiles
+          if [ -d out/top10 ]; then cp -a out/top10 site/; fi
+          sha256sum out/stamps.json | cut -d' ' -f1 > site/published.txt
+      - if: steps.draw.outputs.publish == 'true' || steps.pages.outputs.stale == 'true' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+      - if: steps.draw.outputs.publish == 'true' || steps.pages.outputs.stale == 'true' || github.event_name == 'workflow_dispatch'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
       # GitHub switches off schedules in a public repo after 60 days without activity
       - name: Keep the schedule on
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/daily-art.yml/enable"
@@ -105,7 +119,7 @@ jobs:
       # the pictures are published either way (the last ones or the fallbacks); then the run is
       # marked failed so GitHub emails the owner (pick_art.py does this at most once a day)
       - name: Report a problem
-        if: steps.draw.outputs.failed == 'true'
+        if: always() && steps.draw.outputs.failed == 'true'
         run: |
           echo "Some cards could not be drawn from today's lists; see the notes above."
           exit 1
