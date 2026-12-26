@@ -131,34 +131,6 @@
    "max_age": 1
   },
   {
-   "id": "on-tv-today",
-   "name": "On TV Today",
-   "fallback": "tt11691774",
-   "lists": [
-    [
-     "series",
-     "tmdb.airing_today"
-    ]
-   ],
-   "rotate": 3,
-   "pages": 10,
-   "top10_ok": true,
-   "skip_genres": [
-    "Sport",
-    "Sports"
-   ],
-   "require_in": [
-    [
-     "series",
-     "tmdb.trending"
-    ],
-    [
-     "series",
-     "mdblist.official.most-watched-week.series"
-    ]
-   ]
-  },
-  {
    "id": "in-theaters",
    "name": "In Theaters",
    "fallback": "tt21357150",
@@ -191,22 +163,6 @@
    "max_age": 1
   },
   {
-   "id": "coming-soon",
-   "name": "Coming Soon",
-   "fallback": "tt6113186",
-   "lists": [
-    [
-     "movie",
-     "tmdb.discover.movie.coming_soon.stumpy01"
-    ]
-   ],
-   "rotate": 3,
-   "pages": 2,
-   "top10_ok": true,
-   "unrated_ok": true,
-   "max_age": 1
-  },
-  {
    "id": "most-anticipated",
    "name": "Most Anticipated",
    "fallback": "tt15239678",
@@ -224,97 +180,6 @@
    "pages": 2,
    "top10_ok": true,
    "unrated_ok": true
-  },
-  {
-   "id": "critics-picks",
-   "name": "Critics' Picks",
-   "fallback": "tt15398776",
-   "lists": [
-    [
-     "movie",
-     "mdblist.18137"
-    ],
-    [
-     "series",
-     "tmdb.discover.series.critics_picks.stumpy01"
-    ]
-   ],
-   "rotate": 5,
-   "pages": 2
-  },
-  {
-   "id": "hidden-gems",
-   "name": "Hidden Gems",
-   "fallback": "tt4364194",
-   "lists": [
-    [
-     "movie",
-     "tmdb.discover.movie.hidden_gems.stumpy01"
-    ],
-    [
-     "series",
-     "tmdb.discover.series.hidden_gems.stumpy01"
-    ]
-   ],
-   "rotate": 5,
-   "pages": 2,
-   "vote_floor": 0.1
-  },
-  {
-   "id": "classic-sitcoms",
-   "name": "Classic Sitcoms",
-   "fallback": "tt0108778",
-   "lists": [
-    [
-     "series",
-     "tmdb.discover.series.classic_sitcoms.stumpy01"
-    ]
-   ],
-   "rotate": 5,
-   "pages": 2
-  },
-  {
-   "id": "everyones-seen-it",
-   "name": "Everyone's Seen It",
-   "fallback": "tt0903747",
-   "lists": [
-    [
-     "series",
-     "tmdb.discover.series.everyone_s_seen_it.stumpy01"
-    ]
-   ],
-   "rotate": 5,
-   "pages": 2
-  },
-  {
-   "id": "movies-everyones-seen",
-   "name": "Movies Everyone's Seen",
-   "fallback": "tt0109830",
-   "lists": [
-    [
-     "movie",
-     "tmdb.discover.movie.movies_everyone_s_seen.stumpy01"
-    ]
-   ],
-   "rotate": 5,
-   "pages": 2
-  },
-  {
-   "id": "true-stories",
-   "name": "True Stories",
-   "fallback": "tt1285016",
-   "lists": [
-    [
-     "movie",
-     "tmdb.discover.movie.true_stories.stumpy01"
-    ],
-    [
-     "series",
-     "tmdb.discover.series.true_stories.stumpy01"
-    ]
-   ],
-   "rotate": 5,
-   "pages": 2
   },
   {
    "id": "netflix",
@@ -596,6 +461,71 @@
    "providers": [
     520
    ]
+  },
+  {
+   "id": "critics-picks",
+   "name": "Critics' Picks",
+   "fallback": "tt15398776",
+   "lists": [
+    [
+     "movie",
+     "mdblist.18137"
+    ],
+    [
+     "series",
+     "tmdb.discover.series.critics_picks.stumpy01"
+    ]
+   ],
+   "rotate": 5,
+   "pages": 2
+  },
+  {
+   "id": "hidden-gems",
+   "name": "Hidden Gems",
+   "fallback": "tt4364194",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.hidden_gems.stumpy01"
+    ],
+    [
+     "series",
+     "tmdb.discover.series.hidden_gems.stumpy01"
+    ]
+   ],
+   "rotate": 5,
+   "pages": 2,
+   "vote_floor": 0.1
+  },
+  {
+   "id": "movies-everyones-seen",
+   "name": "Movies Everyone's Seen",
+   "fallback": "tt0109830",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.movies_everyone_s_seen.stumpy01"
+    ]
+   ],
+   "rotate": 5,
+   "pages": 2
+  },
+  {
+   "id": "true-stories",
+   "name": "True Stories",
+   "fallback": "tt1285016",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.true_stories.stumpy01"
+    ],
+    [
+     "series",
+     "tmdb.discover.series.true_stories.stumpy01"
+    ]
+   ],
+   "rotate": 5,
+   "pages": 2
   },
   {
    "id": "action",
@@ -1155,7 +1085,7 @@
    "lists": [
     [
      "movie",
-     "mdblist.41422"
+     "tmdb.discover.movie.halloween.stumpy01"
     ]
    ],
    "pool": [
@@ -1208,7 +1138,7 @@
    "lists": [
     [
      "movie",
-     "mdblist.7943"
+     "tmdb.discover.movie.thanksgiving.stumpy01"
     ]
    ],
    "pool": [
