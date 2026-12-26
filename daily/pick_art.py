@@ -39,6 +39,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 FONT = HERE / "fonts" / "InterDisplay-ExtraBold.ttf"
+NUMBER_FONT = HERE / "fonts" / "Anton-Regular.ttf"  # tall narrow top 10 numbers (OFL)
 LOGOS = HERE / "logos"
 CARD_SIZE = (960, 540)
 HERO_SIZE = (1920, 1080)
@@ -55,6 +56,7 @@ LOGO_LINK = re.compile(
 )
 TOP10_ADDON = "community.stumpy.top10"
 TOP10_SIZE = 720  # square tiles, like the numbered rows on the big streaming apps
+TOP10_GROUND = (36, 36, 36)  # NuvioTV's card colour (#242424, Theme.kt), so no edge shows
 # daytime and late-night TV, which makes poor card art (TMDB and TVDB name them differently)
 SKIP_GENRES = {"Soap", "Talk", "Talk Show", "News", "Reality", "Game Show"}
 ENGLISH = {"en", "eng"}
@@ -1172,69 +1174,89 @@ def poster_urls(meta: dict) -> list[str]:
 
 # raise when the cards' drawing or picture sources change, so every card redraws on the next run
 ART_DESIGN = "2026-12-25-apple-box"  # Apple-style focus title sizes, bright-behind-cards check
-TILE_STYLE = "b"  # raise when the tile design changes: b = number beside the poster (Dec 25)
+TILE_STYLE = "c"  # raise when the tile design changes: c = tall Anton number, plain tile (Dec 25)
 
 
 def ranked_tile(rank: int, poster: bytes) -> bytes:
-    """A square top 10 tile: the poster on the right, about two thirds of the tile, and the rank
-    as a solid white number beside it, never behind it. The rest of the tile is the poster's
-    own colours, blurred and dimmed, so there is no flat black patch above the number."""
-    from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
+    """A square top 10 tile: the poster flush to the right, top and bottom (the card's own
+    rounded corners shape that side), and the rank as a tall white number beside it, never
+    behind it, on a plain tile in the TV app's card colour (owner's pick, Dec 25 night)."""
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
     n = TOP10_SIZE
     with Image.open(io.BytesIO(poster)) as opened:
         picture = opened.convert("RGB")
-    tile = ImageOps.fit(picture, (n, n), Image.Resampling.LANCZOS).filter(
-        ImageFilter.GaussianBlur(40)
-    )
-    tile = ImageEnhance.Brightness(tile).enhance(0.35)
-    ph = n - 16
+    tile = Image.new("RGB", (n, n), TOP10_GROUND)
+    ph = n
     pw = round(ph * 2 / 3)
-    px = n - pw - 8
-    stroke = 10  # a dark outline, so the white reads on any poster colour
-    gap = 14  # clear space between the number and the poster
-    room = px - gap - 12 - 2 * stroke
+    px = n - pw
+    stroke = 4  # a thin dark outline; a soft shadow does the rest
+    gap = 22  # clear space between the number and the poster
+    room = px - gap - 14 - 2 * stroke
+    text = str(rank)
 
-    def digits(font) -> tuple[list[tuple[str, int]], int, int]:
-        """Each digit with its x offset, tightly spaced, the total width and the bottom."""
-        placed, x, bottom = [], 0, 0
-        for i, d in enumerate(str(rank)):
-            left, _, right, b = font.getbbox(d)
-            if i:
-                x -= round(font.size * 0.12)
-            placed.append((d, x - left))
-            x += right - left
-            bottom = max(bottom, b)
-        return placed, x, bottom
+    squeeze = 0.66  # a 10 is drawn narrower, so it can stand as tall as the single digits
 
-    size = 300
-    font = ImageFont.truetype(str(FONT), size)
-    placed, width, bottom = digits(font)
-    while width > room and size > 160:
+    def measure(size: int) -> tuple[ImageFont.FreeTypeFont, list[int], int, int]:
+        """The font at this size, each digit's drawn width, the 10's overlap, and the widest
+        any rank needs: every rank is sized to fit both the widest digit and a 10, so all
+        ten numbers stand at one height (owner's call, Dec 25)."""
+        font = ImageFont.truetype(str(NUMBER_FONT), size)
+
+        def wide(d: str) -> int:
+            left, _, right, _ = font.getbbox(d)
+            return round(right - left)
+
+        overlap = round(size * 0.01)
+        ten = round(wide("1") * squeeze) + round(wide("0") * squeeze) - overlap
+        need = max(max(wide(d) for d in "023456789"), ten)
+        scale = squeeze if len(text) > 1 else 1.0
+        widths = [round(wide(d) * scale) for d in text]
+        return font, widths, overlap if len(text) > 1 else 0, need
+
+    top, bottom = 0, 0
+    size = 900
+    while size > 120:
+        font, widths, overlap, width = measure(size)
+        _, top, _, bottom = font.getbbox("8")
+        if width <= room and bottom - top <= ph * 0.86:
+            break
         size -= 10
-        font = ImageFont.truetype(str(FONT), size)
-        placed, width, bottom = digits(font)
-    art = ImageOps.fit(picture, (pw, ph), Image.Resampling.LANCZOS)
-    mask = Image.new("L", (pw, ph))
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, pw - 1, ph - 1), 12, fill=255)
-    shadow = Image.new("RGBA", (pw + 60, ph + 60))
-    ImageDraw.Draw(shadow).rounded_rectangle((30, 30, pw + 30, ph + 30), 12, fill=(0, 0, 0, 200))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(14))
-    tile.paste(shadow, (px - 30, 8 - 22), shadow)
-    tile.paste(art, (px, 8), mask)
-    draw = ImageDraw.Draw(tile)
-    start = px - gap - stroke - width
-    for d, x in placed:
-        draw.text(
-            (start + x, n - bottom - 12 - stroke),
-            d,
+    layer = Image.new("RGBA", (n, n))
+    x = px - gap - stroke - (sum(widths) - overlap * (len(text) - 1))
+    y = n - 18 - stroke - bottom
+    for digit, w in zip(text, widths, strict=True):
+        left, _, right, _ = (round(v) for v in font.getbbox(digit))
+        glyph = Image.new("RGBA", (right - left + 2 * stroke + 4, n))
+        ImageDraw.Draw(glyph).text(
+            (stroke + 2 - left, y),
+            digit,
             font=font,
             fill=(255, 255, 255),
             stroke_width=stroke,
             stroke_fill=(0, 0, 0),
         )
+        if w != right - left:
+            glyph = glyph.resize((w + 2 * stroke + 4, n), Image.Resampling.LANCZOS)
+        layer.alpha_composite(glyph, (max(0, x - stroke - 2), 0))
+        x += w - overlap
+    shade = Image.new("RGBA", (n, n))
+    shade.paste((0, 0, 0, 170), (0, 0), layer)
+    shade = shade.filter(ImageFilter.GaussianBlur(12))
+    tile.paste(shade, (0, 6), shade)
+    tile.paste(layer, (0, 0), layer)
+    art = ImageOps.fit(picture, (pw, ph), Image.Resampling.LANCZOS)
+    mask = Image.new("L", (pw, ph), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, pw + 40, ph - 1), 12, fill=255)
+    # a soft shadow to the poster's left, where it meets the tile
+    shadow = Image.new("RGBA", (pw + 80, ph))
+    ImageDraw.Draw(shadow).rectangle((40, 0, pw + 80, ph), fill=(0, 0, 0, 153))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(24))
+    tile.paste(shadow, (px - 40, 0), shadow)
+    tile.paste(art, (px, 0), mask)
     out = io.BytesIO()
-    tile.save(out, "JPEG", quality=86, optimize=True, progressive=True)
+    # full colour detail: the default halves it, blurring coloured edges by the white number
+    tile.save(out, "JPEG", quality=88, optimize=True, progressive=True, subsampling=0)
     return out.getvalue()
 
 
@@ -1379,7 +1401,7 @@ def backdrops_of(imdb: str, kind: str = "movie") -> list[str]:
 
 def check_files(cards: list[dict]) -> None:
     """Every file the drawing needs is here, before anything is fetched."""
-    needed = [FONT] + [LOGOS / c["logo"] for c in cards if c.get("logo")]
+    needed = [FONT, NUMBER_FONT] + [LOGOS / c["logo"] for c in cards if c.get("logo")]
     missing = [p.name for p in needed if not p.is_file()]
     if missing:
         raise FileNotFoundError(f"missing: {', '.join(missing)}")
