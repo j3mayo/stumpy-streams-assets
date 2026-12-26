@@ -52,7 +52,7 @@
    "rotate": 3,
    "pages": 2,
    "top10_ok": true,
-   "video": true
+   "first": true
   },
   {
    "id": "popular-this-week",
@@ -71,6 +71,7 @@
    "rotate": 3,
    "pages": 2,
    "top10_ok": true,
+   "first": true,
    "series_max_age": 12
   },
   {
@@ -90,6 +91,7 @@
    "rotate": 3,
    "pages": 2,
    "top10_ok": true,
+   "first": true,
    "max_age": 5
   },
   {
@@ -108,7 +110,8 @@
    ],
    "rotate": 3,
    "pages": 2,
-   "top10_ok": true
+   "top10_ok": true,
+   "first": true
   },
   {
    "id": "new-releases",
@@ -127,6 +130,7 @@
    "rotate": 3,
    "pages": 2,
    "top10_ok": true,
+   "first": true,
    "unrated_ok": true,
    "max_age": 1
   },
@@ -143,6 +147,7 @@
    "rotate": 3,
    "pages": 2,
    "top10_ok": true,
+   "first": true,
    "unrated_ok": true,
    "max_age": 1
   },
@@ -159,6 +164,7 @@
    "rotate": 3,
    "pages": 2,
    "top10_ok": true,
+   "first": true,
    "unrated_ok": true,
    "max_age": 1
   },
@@ -179,6 +185,7 @@
    "rotate": 3,
    "pages": 2,
    "top10_ok": true,
+   "first": true,
    "unrated_ok": true
   },
   {

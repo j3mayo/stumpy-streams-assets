@@ -1465,6 +1465,7 @@ def poster_urls(meta: dict) -> list[str]:
     return urls
 
 
+FIRST_TRIES = 10  # a number-one card looks this far down its list for a usable picture
 # raise when the cards' drawing or picture sources change, so every card redraws on the next run
 ART_DESIGN = "2026-12-26-discover"  # redraw after the Discover lists reached the addon
 TOP10_HERO = "b"  # raise when the top 10 big pictures' choice changes: all redrawn next run
@@ -2022,8 +2023,9 @@ def run(
         used.add(held[cid])
         return True
 
-    # seasons first, so their hand-picked title is theirs and the lists pick around it
-    for card in sorted(cards, key=lambda c: not c.get("pool")):
+    # seasons first, so their hand-picked title is theirs and the lists pick around it; then the
+    # cards that show their list's number one, so the other cards pick around those
+    for card in sorted(cards, key=lambda c: (not c.get("pool"), not c.get("first"))):
         cid = card["id"]
         past = history.get(cid, {})
         window = rotation_window(past, card.get("rotate", 1), today)
@@ -2060,6 +2062,45 @@ def run(
                         done = True
                         break
                 if done:
+                    break
+        elif card.get("first"):
+            # the title at the top of the card's first list, the one the owner sees first on
+            # opening it (owner's call, Dec 26, 2026: Rising showed Elf, which wasn't in it);
+            # the next one down only when a title has no usable picture. No rotation, no
+            # rating floor, no skipping titles other cards or the top 10 show, and it follows
+            # the list through the day rather than waiting for tomorrow
+            kinds = set(card.get("art_kinds") or ["movie", "series"])
+            titles = [
+                m
+                for k, c in card["lists"]
+                if k in kinds
+                for m in read(k, c, cid, card.get("pages", 1))
+            ]
+            key = tmdb_key()
+            for meta in titles[:FIRST_TRIES]:
+                imdb = imdb_of(meta) or ""
+                if not imdb:
+                    continue
+                if imdb == held.get(cid) and not redesign:
+                    picks[cid] = previous[cid]  # still number one: nothing to redraw
+                    done = True
+                    break
+                urls = image_urls(meta)
+                if key:
+                    best, popular = tmdb_backdrops(meta, key, 0.0, date.fromordinal(today))
+                    if popular is not None:
+                        if not best:
+                            continue  # only backdrops with the title printed on them
+                        urls = best
+                if draw_from(out, card, urls, deadline, imdb, meta, need_art=False):
+                    picks[cid] = {
+                        "imdb": imdb,
+                        "title": str(meta.get("name", ""))[:120],
+                        "kind": str(meta.get("type", "")),
+                    }
+                    franchises |= franchise(meta)
+                    today_keys[cid] = sorted(franchise(meta))
+                    done = True
                     break
         else:
             kinds = set(card.get("art_kinds") or ["movie", "series"])
