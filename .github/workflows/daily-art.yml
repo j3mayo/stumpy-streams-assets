@@ -42,9 +42,10 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - name: Install Pillow (pinned by hash)
+      - name: Install Pillow and PyAV (pinned by hash)
         run: |
           echo "pillow==13.0.0 --hash=sha256:5f56499c1a74d2b862beb0c33b8016f99d095858455df9d21583bbbc1c15b582" > req.txt
+          echo "av==19.1.0 --hash=sha256:11b038fd6a842030fb7d2bc9bb43c1fe3fe57009f98fe7c9ac9a5c26e1c4c190" >> req.txt
           pip install --require-hashes --only-binary=:all: -r req.txt
 
       - name: Start from yesterday's pictures

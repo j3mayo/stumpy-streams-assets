@@ -955,66 +955,59 @@ def letter(image, name: str, logo: str | None = None, art_data: bytes | None = N
     return card
 
 
-FOCUS_LOOP_SIZE = (640, 360)  # larger than the card ever shows on a 1080p TV (about 420 wide)
-FOCUS_LOOP_SECONDS = 8.0  # in for half, back out for half: one slow breath
-FOCUS_LOOP_FPS = 20
-FOCUS_ZOOM = 0.05  # how far the picture pushes in at the top of the breath
-FOCUS_CENTRE = (0.6, 0.45)  # toward the subject, which the chosen backdrops keep right of centre
+HERO_VIDEO_SECONDS = 8.0  # in for half, back out for half: one slow breath
+HERO_VIDEO_FPS = 30
+HERO_VIDEO_ZOOM = 0.05  # how far the picture pushes in at the top of the breath
+HERO_VIDEO_CENTRE = (0.6, 0.45)  # toward the subject, which the chosen backdrops keep right
 
 
-def focus_loop(hero: bytes, name: str) -> bytes:
-    """The card's focus animation (NuvioTV's folder focusGifUrl, an animated WebP it loops and
-    fades in over the card in 200 ms when the card takes focus): the card's own picture slowly
-    pushes in and settles back while the name and its fade stay still. The first frame is the
-    card itself, so the hand-over can't be seen, and the last flows back into the first.
+def hero_video(hero: bytes) -> bytes:
+    """The card's hero video (NuvioTV's folder heroVideoUrl): an H.264 MP4 the TV plays once
+    with its video chip over the fullscreen hero when the card takes focus, fading in on the
+    first frame and back to the still picture at the end. The hero itself slowly pushes in and
+    settles back, so the first and last frames are the still picture and neither fade shows.
 
-    Drawn from the card's 1920x1080 hero (the same picture, cut the same way), so each frame is
-    magnified from more detail than the card has and the slow motion stays smooth."""
-    from PIL import Image, ImageDraw
+    Replaces the animated WebP over the card (focusGifUrl, Dec 26): the app played that in
+    software, so it stuttered, and kept an old copy in memory under its fixed link. The app
+    streams the video on every focus instead of keeping it."""
+    import tempfile
 
-    w, h = CARD_SIZE
+    import av
+    from PIL import Image
+
     with Image.open(io.BytesIO(hero)) as opened:
         source = opened.convert("RGB")
-    first = source.resize((w, h), Image.Resampling.LANCZOS)
-    fade = name_fade(first)
-    ink = Image.new("RGB", (w, h), FADE_INK)
-    font = title_font(name, w, h)
-    pad = round(w * 0.06)
-    baseline = round(h - pad * 0.75)
     sw, sh = source.size
-    cx, cy = sw * FOCUS_CENTRE[0], sh * FOCUS_CENTRE[1]
-    count = round(FOCUS_LOOP_SECONDS * FOCUS_LOOP_FPS)
-    frames = []
-    for i in range(count):
-        # eased both ways: still at the ends of the breath, never a jolt at the loop
-        zoom = 1 + FOCUS_ZOOM * (1 - math.cos(2 * math.pi * i / count)) / 2
-        if i == 0:
-            picture = first
-        else:
-            moved = source.transform(
-                (sw, sh),
-                Image.Transform.AFFINE,
-                (1 / zoom, 0, cx - cx / zoom, 0, 1 / zoom, cy - cy / zoom),
-                resample=Image.Resampling.BICUBIC,
+    cx, cy = sw * HERO_VIDEO_CENTRE[0], sh * HERO_VIDEO_CENTRE[1]
+    count = round(HERO_VIDEO_SECONDS * HERO_VIDEO_FPS)
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "hero.mp4"
+        with av.open(str(path), "w", format="mp4", options={"movflags": "+faststart"}) as box:
+            stream = box.add_stream(
+                "libx264",
+                rate=HERO_VIDEO_FPS,
+                options={"crf": "23", "preset": "medium", "profile": "high", "level": "4.0"},
             )
-            picture = moved.resize((w, h), Image.Resampling.LANCZOS)
-        frame = Image.composite(ink, picture, fade)
-        ImageDraw.Draw(frame).text(
-            (pad, baseline), display(name), font=font, fill=(255, 255, 255), anchor="ls"
-        )
-        frames.append(frame.resize(FOCUS_LOOP_SIZE, Image.Resampling.LANCZOS))
-    out = io.BytesIO()
-    frames[0].save(
-        out,
-        "WEBP",
-        save_all=True,
-        append_images=frames[1:],
-        duration=round(1000 / FOCUS_LOOP_FPS),
-        loop=0,
-        quality=72,
-        method=4,
-    )
-    return out.getvalue()
+            context = stream.codec_context
+            context.width, context.height, context.pix_fmt = sw, sh, "yuv420p"
+            for i in range(count + 1):
+                # eased both ways: still at both ends, so the app's fades meet the still picture
+                zoom = 1 + HERO_VIDEO_ZOOM * (1 - math.cos(2 * math.pi * i / count)) / 2
+                frame = (
+                    source
+                    if i in (0, count)
+                    else source.transform(
+                        (sw, sh),
+                        Image.Transform.AFFINE,
+                        (1 / zoom, 0, cx - cx / zoom, 0, 1 / zoom, cy - cy / zoom),
+                        resample=Image.Resampling.BICUBIC,
+                    )
+                )
+                for packet in stream.encode(av.VideoFrame.from_image(frame)):
+                    box.mux(packet)
+            for packet in stream.encode():
+                box.mux(packet)
+        return path.read_bytes()
 
 
 def rgb(color: str) -> tuple[int, int, int]:
@@ -2060,7 +2053,7 @@ def run(
             data = title_logo(card["name"], card.get("logo"))
             if not logo.is_file() or logo.read_bytes() != data:
                 logo.write_bytes(data)
-    focus_loops(out, cards, history, deadline + FALLBACK_SECONDS)
+    problems += hero_videos(out, cards, history, deadline + FALLBACK_SECONDS)
     if base is None:
         problems.append("no addon link: every card is on its fallback")
         serious = True
@@ -2094,26 +2087,33 @@ def run(
     return picks, problems, serious
 
 
-def focus_loops(out: Path, cards: list[dict], history: dict, deadline: float) -> None:
-    """Each focus card's animation (focus/<id>.webp), drawn again only when its hero changed,
-    so a kept card keeps the same file. Late in the run, the last one stays until next time."""
+def hero_videos(out: Path, cards: list[dict], history: dict, deadline: float) -> list[str]:
+    """Each video card's hero video (focus/<id>.mp4), made again only when its hero changed,
+    so a kept card keeps the same file. Late in the run, the last one stays until next time.
+    A video that can't be made never stops the cards: it is reported and tried next run."""
+    problems = []
     saved = history.get("_focus")
-    drawn: dict = saved if isinstance(saved, dict) else {}
+    made: dict = saved if isinstance(saved, dict) else {}
     for card in cards:
         hero = out / "hero" / f"{card['id']}.jpg"
-        if not card.get("focus") or card.get("logo") or not hero.is_file():
+        if not card.get("video") or not hero.is_file():
             continue
         data = hero.read_bytes()
         mark = hashlib.sha256(data).hexdigest()[:16]
-        loop = out / "focus" / f"{card['id']}.webp"
-        if drawn.get(card["id"]) == mark and loop.is_file():
+        video = out / "focus" / f"{card['id']}.mp4"
+        if made.get(card["id"]) == mark and video.is_file():
             continue
         if time.monotonic() > deadline:
             continue
-        loop.parent.mkdir(parents=True, exist_ok=True)
-        loop.write_bytes(focus_loop(data, card["name"]))
-        drawn[card["id"]] = mark
-    history["_focus"] = drawn
+        video.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            video.write_bytes(hero_video(data))
+        except Exception as error:  # a missing encoder or a bad picture; the cards go on
+            problems.append(f"{card['id']}: no hero video ({type(error).__name__})")
+            continue
+        made[card["id"]] = mark
+    history["_focus"] = made
+    return problems
 
 
 def stamp(out: Path, now: int | None = None) -> bool:
