@@ -1019,6 +1019,21 @@ def render(
     with Image.open(io.BytesIO(data)) as opened:
         source = opened.convert("RGB")
     fitted = ImageOps.fit(source, CARD_SIZE, Image.Resampling.LANCZOS)
+    vet(fitted, bool(logo and not tile))
+    hero = ImageOps.fit(source, HERO_SIZE, Image.Resampling.LANCZOS)
+    card = service_tile(logo, tile) if logo and tile else letter(fitted, name, logo, art)
+    if shown is not None:
+        shown["art"] = bool(card.info.get("title_art"))
+    out_card, out_hero = io.BytesIO(), io.BytesIO()
+    card.save(out_card, "JPEG", quality=84, optimize=True, progressive=True)
+    hero.save(out_hero, "JPEG", quality=80, optimize=True, progressive=True)
+    return out_card.getvalue(), out_hero.getvalue()
+
+
+def vet(fitted, small_logo: bool = False) -> None:
+    """Raise ValueError for a backdrop no card, hero or focus title should sit on: mostly white,
+    a white band along an edge, a small picture between flat bars, nearly black (very dark
+    under a small service logo), or still bright behind the cards once the TV's fades apply."""
     light = brightness(fitted, (0, 0, *CARD_SIZE))
     if light > TOO_BRIGHT:
         raise ValueError("too bright")
@@ -1030,18 +1045,62 @@ def render(
         raise ValueError("a small picture between flat bars")
     if light < TOO_DARK:
         raise ValueError("too dark")
-    if logo and not tile and light < LOGO_TOO_DARK:
+    if small_logo and light < LOGO_TOO_DARK:
         raise ValueError("too dark for a logo")
     if behind_cards_bright(fitted):
         raise ValueError("too bright behind the cards")
-    hero = ImageOps.fit(source, HERO_SIZE, Image.Resampling.LANCZOS)
-    card = service_tile(logo, tile) if logo and tile else letter(fitted, name, logo, art)
-    if shown is not None:
-        shown["art"] = bool(card.info.get("title_art"))
-    out_card, out_hero = io.BytesIO(), io.BytesIO()
-    card.save(out_card, "JPEG", quality=84, optimize=True, progressive=True)
-    hero.save(out_hero, "JPEG", quality=80, optimize=True, progressive=True)
-    return out_card.getvalue(), out_hero.getvalue()
+
+
+def plain_hero(data: bytes) -> bytes:
+    """A 1920x1080 hero from a backdrop that passes the cards' checks (ValueError if not)."""
+    from PIL import Image, ImageOps
+
+    with Image.open(io.BytesIO(data)) as opened:
+        source = opened.convert("RGB")
+    vet(ImageOps.fit(source, CARD_SIZE, Image.Resampling.LANCZOS))
+    out = io.BytesIO()
+    ImageOps.fit(source, HERO_SIZE, Image.Resampling.LANCZOS).save(
+        out, "JPEG", quality=80, optimize=True, progressive=True
+    )
+    return out.getvalue()
+
+
+def top10_hero(meta: dict, kind: str, deadline: float) -> tuple[bytes | None, bytes | None]:
+    """A top 10 title's big picture and title art, chosen like the cards' (text-free, not too
+    bright behind the rows; English title art that reads on the dark fade), so the TV's hero
+    matches the folder cards' when "Prefer meta from external addon" is off. The picture is
+    None when none passes; the art is None when none reads (the TV then writes the name)."""
+    from PIL import UnidentifiedImageError
+
+    imdb = imdb_of(meta)
+    if not imdb:
+        return None, None
+    urls = backdrops_of(imdb, kind)
+    if own := https(meta.get("background")):
+        urls.append(own)
+    hero = None
+    for url in urls:
+        if time.monotonic() > deadline:
+            return None, None
+        try:
+            hero = plain_hero(fetch(url))
+            break
+        except (*FETCH_ERRORS, UnidentifiedImageError, ValueError):
+            continue
+    if hero is None:
+        return None, None  # the TV keeps the list's own picture and title art
+    data = None
+    if english(meta) and not names_a_genre(str(meta.get("name", ""))):
+        if imdb in TMDB_LOGOS:  # TMDB answered: its English art or none
+            data = title_art(imdb, TMDB_LOGOS[imdb], False)
+        else:
+            data = title_art(imdb, meta.get("logo"))
+    art = open_art(data)
+    if art is None or not focus_ready(art):
+        return hero, None
+    out = io.BytesIO()
+    art.save(out, "PNG", optimize=True)
+    return hero, out.getvalue()
 
 
 def save(out: Path, card: dict, pictures: tuple[bytes, bytes]) -> None:
@@ -1174,6 +1233,7 @@ def poster_urls(meta: dict) -> list[str]:
 
 # raise when the cards' drawing or picture sources change, so every card redraws on the next run
 ART_DESIGN = "2026-12-25-apple-box"  # Apple-style focus title sizes, bright-behind-cards check
+TOP10_HERO = "a"  # raise when the top 10 big pictures' choice changes: all redrawn next run
 TILE_STYLE = "c"  # raise when the tile design changes: c = tall Anton number, plain tile (Dec 25)
 
 
@@ -1260,7 +1320,14 @@ def ranked_tile(rank: int, poster: bytes) -> bytes:
     return out.getvalue()
 
 
-def top10_item(meta: dict, rank: int, kind: str, poster: str) -> dict:
+def top10_item(
+    meta: dict,
+    rank: int,
+    kind: str,
+    poster: str,
+    background: str | None = None,
+    logo: str | None = None,
+) -> dict:
     """One title in our top 10 catalog: the addon's own details, our numbered tile as its poster.
     Nuvio shows the backdrop, title art and description in the big picture when it is selected."""
     word = "movies" if kind == "movie" else "shows"
@@ -1273,9 +1340,14 @@ def top10_item(meta: dict, rank: int, kind: str, poster: str) -> dict:
         "posterShape": "square",
         "description": f"No. {rank} in {word} today. {about}"[:600].strip(),
     }
-    for field in ("background", "logo"):
-        if link := https(meta.get(field)):
-            item[field] = link
+    if background:  # our own picks: the list's can be bright or carry text
+        item["background"] = background
+        if logo:
+            item["logo"] = logo
+    else:
+        for field in ("background", "logo"):
+            if link := https(meta.get(field)):
+                item[field] = link
     # no year: it shows under each numbered tile (owner's call, Dec 25)
     for field in ("imdbRating", "runtime"):
         if isinstance(meta.get(field), (str, int, float)):
@@ -1369,8 +1441,24 @@ def top_ten(
                         continue
             if not path.is_file():
                 continue  # no poster anywhere: the next title takes this rank
-            items.append(top10_item(meta, rank, kind, f"{site}/top10/{name}"))
             keep.add(name)
+            # its big picture and title art, drawn once per title and design
+            hero_name = f"{cid}-{imdb}-hero-{TOP10_HERO}.jpg"
+            logo_name = f"{cid}-{imdb}-logo-{TOP10_HERO}.png"
+            if not (folder / hero_name).is_file() and time.monotonic() < deadline:
+                hero, art = top10_hero(meta, kind, deadline)
+                if hero:
+                    (folder / hero_name).write_bytes(hero)
+                    if art:
+                        (folder / logo_name).write_bytes(art)
+            background = logo = None
+            if (folder / hero_name).is_file():
+                keep.add(hero_name)
+                background = f"{site}/top10/{hero_name}"
+                if (folder / logo_name).is_file():
+                    keep.add(logo_name)
+                    logo = f"{site}/top10/{logo_name}"
+            items.append(top10_item(meta, rank, kind, f"{site}/top10/{name}", background, logo))
             if len(items) == 10:
                 break
         if not items:
@@ -1383,7 +1471,7 @@ def top_ten(
         catalog_file.parent.mkdir(parents=True, exist_ok=True)
         catalog_file.write_text(json.dumps({"metas": items}, indent=1, ensure_ascii=False) + "\n")
         # the job's own tiles that dropped out of today's top 10
-        for old in folder.glob(f"{cid}-*.jpg"):
+        for old in [*folder.glob(f"{cid}-*.jpg"), *folder.glob(f"{cid}-*.png")]:
             if old.name not in keep:
                 old.unlink()
     return problems, failed
