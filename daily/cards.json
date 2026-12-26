@@ -205,6 +205,7 @@
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
+   "shape": "square",
    "logo": "netflix.png",
    "tile": {
     "colors": [
@@ -236,6 +237,7 @@
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
+   "shape": "square",
    "logo": "disney-plus.png",
    "tile": {
     "colors": [
@@ -265,6 +267,7 @@
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
+   "shape": "square",
    "logo": "hbo-max.png",
    "tile": {
     "colors": [
@@ -296,6 +299,7 @@
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
+   "shape": "square",
    "logo": "hulu.png",
    "tile": {
     "colors": [
@@ -326,6 +330,7 @@
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
+   "shape": "square",
    "logo": "prime-video.png",
    "tile": {
     "colors": [
@@ -356,6 +361,7 @@
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
+   "shape": "square",
    "logo": "apple-tv.png",
    "tile": {
     "colors": [
@@ -386,6 +392,7 @@
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
+   "shape": "square",
    "logo": "paramount-plus.png",
    "tile": {
     "colors": [
@@ -417,6 +424,7 @@
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
+   "shape": "square",
    "logo": "peacock.png",
    "tile": {
     "colors": [
@@ -448,6 +456,7 @@
    "recent_years": 3,
    "pages": 2,
    "vote_floor": 0.1,
+   "shape": "square",
    "logo": "discovery-plus.png",
    "tile": {
     "colors": [
@@ -491,7 +500,8 @@
    ],
    "art_kinds": [
     "movie"
-   ]
+   ],
+   "shape": "tall"
   },
   {
    "id": "animation",
@@ -520,7 +530,8 @@
     "Children",
     "Documentary",
     "Reality"
-   ]
+   ],
+   "shape": "tall"
   },
   {
    "id": "comedy",
@@ -550,7 +561,8 @@
     "Children",
     "Documentary",
     "Reality"
-   ]
+   ],
+   "shape": "tall"
   },
   {
    "id": "crime",
@@ -580,7 +592,8 @@
     "Children",
     "Documentary",
     "Reality"
-   ]
+   ],
+   "shape": "tall"
   },
   {
    "id": "documentary",
@@ -609,7 +622,8 @@
     "Anime",
     "Children",
     "Reality"
-   ]
+   ],
+   "shape": "tall"
   },
   {
    "id": "drama",
@@ -639,7 +653,8 @@
     "Children",
     "Documentary",
     "Reality"
-   ]
+   ],
+   "shape": "tall"
   },
   {
    "id": "family",
@@ -668,7 +683,8 @@
     "Anime",
     "Documentary",
     "Reality"
-   ]
+   ],
+   "shape": "tall"
   },
   {
    "id": "fantasy",
@@ -697,7 +713,8 @@
    ],
    "art_kinds": [
     "movie"
-   ]
+   ],
+   "shape": "tall"
   },
   {
    "id": "horror",
@@ -723,7 +740,8 @@
     "Children",
     "Documentary",
     "Reality"
-   ]
+   ],
+   "shape": "tall"
   },
   {
    "id": "mystery",
@@ -753,7 +771,8 @@
     "Children",
     "Documentary",
     "Reality"
-   ]
+   ],
+   "shape": "tall"
   },
   {
    "id": "rom-coms",
@@ -778,7 +797,8 @@
     "Animation",
     "Science Fiction",
     "Fantasy"
-   ]
+   ],
+   "shape": "tall"
   },
   {
    "id": "sci-fi",
@@ -811,7 +831,8 @@
    ],
    "art_kinds": [
     "movie"
-   ]
+   ],
+   "shape": "tall"
   },
   {
    "id": "thriller",
@@ -837,7 +858,8 @@
     "Children",
     "Documentary",
     "Reality"
-   ]
+   ],
+   "shape": "tall"
   },
   {
    "id": "christmas",

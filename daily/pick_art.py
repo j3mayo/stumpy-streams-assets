@@ -59,10 +59,17 @@ LOGO_LINK = re.compile(
 TOP10_ADDON = "community.stumpy.top10"
 TOP10_TILE = (960, 540)  # 16:9, the same height as every other row on the home screen
 TOP10_GROUND = (36, 36, 36)  # NuvioTV's card colour (#242424, Theme.kt), so no edge shows
-# the number's height as a share of the tile's (owner, Dec 26: 80% looked too big)
-TOP10_NUMBER = 0.52
-TOP10_NUMBER_ROOM = 0.22  # the strip the number stands in, as a share of the tile's width
-TOP10_PICTURE = 0.81  # the picture's share of the width, melting into the strip
+# the wide tile's number height as a share of the tile's (owner, Dec 26: 80%, then the mockup's
+# poster numbers, looked too big)
+TOP10_NUMBER = 0.42
+TOP10_NUMBER_ROOM = 0.19  # the strip the number stands in, as a share of the tile's width
+TOP10_PICTURE = 0.84  # the picture's share of the width, melting into the strip
+# the tall poster tile the Top 10 rows show at rest (layout C, owner's pick Dec 26); the app
+# opens the focused one into the wide tile (landscapePoster)
+TOP10_POSTER = (600, 900)
+TOP10_POSTER_NUMBER = 0.26  # the number's height on it, bottom left
+TALL_SIZE = (600, 900)  # tall genre cards (2:3, NuvioTV's poster shape)
+SQUARE_SIZE = (720, 720)  # square service tiles
 # daytime and late-night TV, which makes poor card art (TMDB and TVDB name them differently)
 SKIP_GENRES = {"Soap", "Talk", "Talk Show", "News", "Reality", "Game Show"}
 ENGLISH = {"en", "eng"}
@@ -1010,17 +1017,102 @@ def hero_video(hero: bytes) -> bytes:
         return path.read_bytes()
 
 
+def subject_left(image, width: int) -> int:
+    """Where a crop width pixels wide should start to hold the most of the picture's detail
+    (its edges: faces, figures), so a tall card cut from a wide backdrop keeps the subject."""
+    from PIL import ImageFilter, ImageOps, ImageStat
+
+    small_w = 192
+    scale = image.width / small_w
+    grey = ImageOps.fit(image.convert("L"), (small_w, round(image.height / scale)))
+    edges = grey.filter(ImageFilter.FIND_EDGES).crop((1, 1, small_w - 1, grey.height - 1))
+    columns = (
+        [0.0]
+        + [
+            ImageStat.Stat(edges.crop((x, 0, x + 1, edges.height))).sum[0]
+            for x in range(edges.width)
+        ]
+        + [0.0]
+    )
+    span = max(1, round(width / scale))
+    best, start = -1.0, 0
+    for x in range(0, len(columns) - span + 1):
+        total = sum(columns[x : x + span])
+        if total > best:
+            best, start = total, x
+    return max(0, min(image.width - width, round(start * scale)))
+
+
+def tall_crop(picture: bytes) -> bytes:
+    """A 2:3 cut of a wide picture around its subject, as a JPEG."""
+    from PIL import Image
+
+    with Image.open(io.BytesIO(picture)) as opened:
+        source = opened.convert("RGB")
+    crop_w = round(source.height * 2 / 3)
+    left = subject_left(source, crop_w)
+    out = io.BytesIO()
+    source.crop((left, 0, left + crop_w, source.height)).save(out, "JPEG", quality=92)
+    return out.getvalue()
+
+
+def tall_card(hero: bytes, name: str) -> bytes:
+    """A tall (2:3) category card cut from the card's own hero around its subject, with the
+    card's name over the same dark fade as the wide card."""
+    from PIL import Image
+
+    with Image.open(io.BytesIO(hero)) as opened:
+        source = opened.convert("RGB")
+    w, h = TALL_SIZE
+    crop_w = round(source.height * w / h)
+    left = subject_left(source, crop_w)
+    picture = source.crop((left, 0, left + crop_w, source.height)).resize(
+        (w, h), Image.Resampling.LANCZOS
+    )
+    out = io.BytesIO()
+    letter(picture, name).save(out, "JPEG", quality=84, optimize=True, progressive=True)
+    return out.getvalue()
+
+
+def square_tile(logo: str, tile: dict) -> bytes:
+    out = io.BytesIO()
+    service_tile(logo, tile, SQUARE_SIZE).save(
+        out, "JPEG", quality=84, optimize=True, progressive=True
+    )
+    return out.getvalue()
+
+
+def shaped_cards(out: Path, cards: list[dict]) -> None:
+    """The tall and square versions of cards whose shelf shows them that shape (layout C, owner's
+    pick Dec 26): art/<id>-tall.jpg from the card's hero, art/<id>-square.jpg for a service.
+    Drawn the same from the same hero, so an unchanged card keeps the same bytes."""
+    for card in cards:
+        shape = card.get("shape")
+        file = out / "art" / f"{card['id']}-{shape}.jpg"
+        hero = out / "hero" / f"{card['id']}.jpg"
+        if shape == "square" and card.get("logo") and card.get("tile"):
+            data = square_tile(card["logo"], card["tile"])
+        elif shape == "tall" and hero.is_file():
+            data = tall_card(hero.read_bytes(), card["name"])
+        else:
+            continue
+        if not file.is_file() or file.read_bytes() != data:
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_bytes(data)
+
+
 def rgb(color: str) -> tuple[int, int, int]:
     value = color.removeprefix("#")
     return (int(value[0:2], 16), int(value[2:4], 16), int(value[4:6], 16))
 
 
-def service_tile(logo: str, tile: dict):
-    """A streaming service's card: its logo, centred, on its own colours. Drawn the same every
-    run, so its bytes (and the apps' cached copy) never change."""
+def service_tile(logo: str, tile: dict, size: tuple[int, int] = CARD_SIZE):
+    """A streaming service's card: its logo, centred, on its own colours, drawn at twice size
+    and made smaller. Drawn the same every run, so its bytes (and the apps' cached copy) never
+    change."""
     from PIL import Image, ImageDraw, ImageFilter
 
-    w, h = HERO_SIZE
+    w, h = size[0] * 2, size[1] * 2
     top, bottom, glow = (rgb(c) for c in tile["colors"])
     column = Image.new("RGB", (1, h))
     for y in range(h):
@@ -1032,7 +1124,7 @@ def service_tile(logo: str, tile: dict):
     halo = Image.new("L", (w, h))
     ImageDraw.Draw(halo).ellipse((w * 0.2, h * 0.1, w * 0.8, h * 0.9), fill=150)
     card = Image.composite(
-        Image.new("RGB", (w, h), glow), card, halo.filter(ImageFilter.GaussianBlur(220))
+        Image.new("RGB", (w, h), glow), card, halo.filter(ImageFilter.GaussianBlur(220 * w / 1920))
     )
     # a per-service nudge where equal sizing still looks off by eye (HBO Max's dense block)
     grow = float(tile.get("scale", 1.0))
@@ -1042,7 +1134,7 @@ def service_tile(logo: str, tile: dict):
         tinted.putalpha(mark.getchannel("A"))
         mark = tinted
     card.paste(mark, ((w - mark.width) // 2, (h - mark.height) // 2), mark)
-    return card.resize(CARD_SIZE, Image.Resampling.LANCZOS)
+    return card.resize(size, Image.Resampling.LANCZOS)
 
 
 def focus_ready(art) -> bool:
@@ -1376,8 +1468,9 @@ def poster_urls(meta: dict) -> list[str]:
 # raise when the cards' drawing or picture sources change, so every card redraws on the next run
 ART_DESIGN = "2026-12-26-name-only"  # card names alone, no film title art above them
 TOP10_HERO = "b"  # raise when the top 10 big pictures' choice changes: all redrawn next run
-# raise when the tile design changes: w = wide 16:9 tile, x = smaller number (Dec 26)
-TILE_STYLE = "x"
+# raise when the tile design changes: w = wide 16:9 tile, x = smaller number, y = tall poster
+# tiles that open into the wide one (Dec 26)
+TILE_STYLE = "y"
 
 
 def rank_number(rank: int, height: int, room: int):
@@ -1502,6 +1595,33 @@ def wide_tile(rank: int, picture: bytes, art: bytes | None = None, poster: bool 
     return out.getvalue()
 
 
+def poster_tile(rank: int, poster: bytes) -> bytes:
+    """A tall top 10 tile (layout C): a tall picture (a cut of the title's big picture, or its
+    poster) filling it, its rank as a white number bottom left (TOP10_POSTER_NUMBER of the
+    height) over a soft dark corner."""
+    from PIL import Image, ImageOps
+
+    w, h = TOP10_POSTER
+    with Image.open(io.BytesIO(poster)) as opened:
+        tile = ImageOps.fit(opened.convert("RGB"), (w, h), Image.Resampling.LANCZOS)
+    # darker toward the bottom left corner, so the number reads on a bright poster
+    rise = ramp(h, [(0, 0), (0.6, 0), (1, 170)]).transpose(Image.Transpose.ROTATE_270)
+    side = ramp(w, [(0, 255), (0.7, 60), (1, 0)])
+    corner = Image.new("L", (w, h))
+    corner.paste(rise.resize((w, h)))
+    from PIL import ImageChops
+
+    corner = ImageChops.multiply(corner, side.resize((w, h)))
+    tile.paste(Image.new("RGB", (w, h), (0, 0, 0)), (0, 0), corner)
+    number, pad = rank_number(rank, round(h * TOP10_POSTER_NUMBER), round(w * 0.5))
+    x = round(w * 0.06) - pad
+    y = h - number.height + pad - round(h * 0.04)
+    tile.paste(number, (x, y), number)
+    out = io.BytesIO()
+    tile.save(out, "JPEG", quality=86, optimize=True, progressive=True, subsampling=0)
+    return out.getvalue()
+
+
 def top10_item(
     meta: dict,
     rank: int,
@@ -1509,9 +1629,11 @@ def top10_item(
     poster: str,
     background: str | None = None,
     logo: str | None = None,
+    wide: str | None = None,
 ) -> dict:
-    """One title in our top 10 catalog: the addon's own details, our numbered tile as its poster.
-    Nuvio shows the backdrop, title art and description in the big picture when it is selected."""
+    """One title in our top 10 catalog: the addon's own details, our tall numbered tile as its
+    poster and the wide one as its landscapePoster. Nuvio shows the backdrop, title art and
+    description in the big picture when it is selected."""
     word = "movies" if kind == "movie" else "shows"
     about = str(meta.get("description") or "").strip()
     item: dict = {
@@ -1519,10 +1641,10 @@ def top10_item(
         "type": kind,
         "name": str(meta.get("name", ""))[:120],
         "poster": poster,
-        # the same tile when the TV opens a focused card wide, so the number stays (without
-        # it, the app swaps in a bare backdrop)
-        "landscapePoster": poster,
-        "posterShape": "landscape",
+        # the wide numbered tile when the TV opens a focused card wide, so the number stays
+        # (without it, the app swaps in a bare backdrop)
+        "landscapePoster": wide or poster,
+        "posterShape": "poster" if wide else "landscape",
         "description": f"No. {rank} in {word} today. {about}"[:600].strip(),
     }
     if background:  # our own picks: the list's can be bright or carry text
@@ -1651,7 +1773,27 @@ def top_ten(
                 break
             if not path.is_file():
                 continue  # no picture anywhere: the next title takes this rank
-            keep.add(name)
+            # the tall tile the row shows at rest: cut from the same big picture as the wide tile
+            # it opens into, so no poster lettering fights the number; the poster if none passed
+            tall_name = name.removesuffix(".jpg") + "-p.jpg"
+            tall_path = folder / tall_name
+            if not tall_path.is_file() and hero_file.is_file():
+                tall_path.write_bytes(poster_tile(rank, tall_crop(hero_file.read_bytes())))
+            if not tall_path.is_file():
+                for url in poster_urls(meta):
+                    if time.monotonic() > deadline:
+                        break
+                    try:
+                        tall_path.write_bytes(poster_tile(rank, fetch(url)))
+                        break
+                    except (*FETCH_ERRORS, UnidentifiedImageError):
+                        continue
+                if not tall_path.is_file():
+                    late = time.monotonic() > deadline
+                    if late:
+                        break
+                    continue  # no poster and no picture: the next title takes this rank
+            keep.update({name, tall_name})
             background = logo = None
             if hero_file.is_file():
                 keep.add(hero_name)
@@ -1659,7 +1801,17 @@ def top_ten(
                 if logo_file.is_file():
                     keep.add(logo_name)
                     logo = f"{site}/top10/{logo_name}"
-            items.append(top10_item(meta, rank, kind, f"{site}/top10/{name}", background, logo))
+            items.append(
+                top10_item(
+                    meta,
+                    rank,
+                    kind,
+                    f"{site}/top10/{tall_name}",
+                    background,
+                    logo,
+                    wide=f"{site}/top10/{name}",
+                )
+            )
             if len(items) == 10:
                 break
         catalog_file = folder / "catalog" / kind / f"{cid}.json"
@@ -2053,6 +2205,7 @@ def run(
             data = title_logo(card["name"], card.get("logo"))
             if not logo.is_file() or logo.read_bytes() != data:
                 logo.write_bytes(data)
+    shaped_cards(out, cards)
     problems += hero_videos(out, cards, history, deadline + FALLBACK_SECONDS)
     if base is None:
         problems.append("no addon link: every card is on its fallback")
