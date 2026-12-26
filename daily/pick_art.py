@@ -1510,6 +1510,8 @@ def top_ten(
                         break
                     except (*FETCH_ERRORS, UnidentifiedImageError):
                         continue
+                if not path.is_file() and time.monotonic() > deadline:
+                    late = True  # the last download ran past the limit
             if late:
                 break
             if not path.is_file():
@@ -1538,6 +1540,7 @@ def top_ten(
         if late and catalog_file.is_file():
             # a half-drawn chart would show wrong numbers: yesterday's stays until the next run
             problems.append(f"{cid}: ran out of time, kept the last chart")
+            failed = True  # not updated today: counts toward the stuck-chart alarm
             continue
         if not items:
             problems.append(f"{cid}: no titles could be drawn, kept yesterday's")
@@ -1571,10 +1574,17 @@ def rotation_window(past: dict, rotate: int, today: int) -> int:
     recent = past.get("recent", [])
     saved = past.get("days")
     days: list = saved if isinstance(saved, list) else []
-    window = 0
+    dated = [d for d in days if isinstance(d, int)]
+    window = undated = 0
     for index in range(len(recent)):
         day = days[index] if index < len(days) else None
-        inside = today - day < rotate if isinstance(day, int) else index < rotate - 1
+        if isinstance(day, int):
+            inside = today - day < rotate
+        elif dated:  # saved before days were kept: one a day, before the oldest dated pick
+            inside = today - (min(dated) - 1 - undated) < rotate
+            undated += 1
+        else:
+            inside = index < rotate - 1
         if not inside:
             break
         window += 1

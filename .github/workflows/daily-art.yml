@@ -82,11 +82,12 @@ jobs:
           git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" daily
 
       # Pages is published again whenever its copy is not this run's, so a failed deploy is
-      # retried on the next run (Pages keeps the stamp file of its last good publish)
+      # retried on the next run (Pages keeps a fingerprint of the files it last published)
       - name: Check what Pages has
         id: pages
         run: |
-          want=$(sha256sum out/stamps.json | cut -d' ' -f1)
+          want=$(cd out && { find art hero logo top10 -type f -print0 2>/dev/null || true; } \
+            | sort -z | xargs -0 -r sha256sum | sha256sum | cut -d' ' -f1)
           site="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
           have=$(curl -fsS --max-time 20 "$site/published.txt" || echo none)
           if [ "$want" != "$have" ]; then echo "stale=true" >> "$GITHUB_OUTPUT"; fi
@@ -101,7 +102,9 @@ jobs:
           cp -a out/art out/hero out/logo site/
           # the Stumpy Top 10 addon: its manifest, two catalogs and their numbered tiles
           if [ -d out/top10 ]; then cp -a out/top10 site/; fi
-          sha256sum out/stamps.json | cut -d' ' -f1 > site/published.txt
+          # what this copy holds, so the next run can tell whether Pages is up to date
+          (cd out && { find art hero logo top10 -type f -print0 2>/dev/null || true; } \
+            | sort -z | xargs -0 -r sha256sum | sha256sum | cut -d' ' -f1) > site/published.txt
       - if: steps.draw.outputs.publish == 'true' || steps.pages.outputs.stale == 'true' || github.event_name == 'workflow_dispatch'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
