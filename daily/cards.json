@@ -25,13 +25,13 @@
    "kind": "movie",
    "list": "mdblist.official.most-watched-week.movies",
    "id": "stumpy-top10-movies",
-   "name": "Top 10 Movies Today"
+   "name": "Top 10 Movies This Week"
   },
   {
    "kind": "series",
    "list": "mdblist.official.most-watched-week.series",
    "id": "stumpy-top10-shows",
-   "name": "Top 10 Shows Today"
+   "name": "Top 10 Shows This Week"
   }
  ],
  "cards": [
@@ -49,30 +49,12 @@
      "tmdb.trending"
     ]
    ],
+   "shelf": "What's New",
    "rotate": 3,
-   "pages": 2,
-   "top10_ok": true,
-   "first": true
-  },
-  {
-   "id": "popular-this-week",
-   "name": "Popular This Week",
-   "fallback": "tt33043892",
-   "lists": [
-    [
-     "movie",
-     "mdblist.official.most-watched-week.movies"
-    ],
-    [
-     "series",
-     "mdblist.official.most-watched-week.series"
-    ]
-   ],
-   "rotate": 3,
-   "pages": 2,
+   "pages": 1,
    "top10_ok": true,
    "first": true,
-   "series_max_age": 12
+   "home_only": true
   },
   {
    "id": "hot-on-streaming",
@@ -88,10 +70,12 @@
      "mdblist.official.justwatch-streaming-charts.series"
     ]
    ],
+   "shelf": "What's New",
    "rotate": 3,
-   "pages": 2,
+   "pages": 1,
    "top10_ok": true,
    "first": true,
+   "home_only": true,
    "max_age": 5
   },
   {
@@ -108,10 +92,12 @@
      "mdblist.official.trending.series"
     ]
    ],
+   "shelf": "What's New",
    "rotate": 3,
-   "pages": 2,
+   "pages": 1,
    "top10_ok": true,
-   "first": true
+   "first": true,
+   "home_only": true
   },
   {
    "id": "new-releases",
@@ -127,10 +113,12 @@
      "mdblist.2194"
     ]
    ],
+   "shelf": "What's New",
    "rotate": 3,
-   "pages": 2,
+   "pages": 1,
    "top10_ok": true,
    "first": true,
+   "home_only": true,
    "unrated_ok": true,
    "max_age": 1
   },
@@ -144,10 +132,12 @@
      "tmdb.discover.movie.just_out_of_theaters.stumpy01"
     ]
    ],
+   "shelf": "What's New",
    "rotate": 3,
-   "pages": 2,
+   "pages": 1,
    "top10_ok": true,
    "first": true,
+   "home_only": true,
    "unrated_ok": true,
    "max_age": 1
   },
@@ -165,6 +155,7 @@
      "tmdb.discover.series.streaming_netflix_8_0.mx6pg004"
     ]
    ],
+   "shelf": "Streaming Services",
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
@@ -192,6 +183,7 @@
      "tmdb.discover.series.streaming_disney_337_1.mx6pg004"
     ]
    ],
+   "shelf": "Streaming Services",
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
@@ -217,6 +209,7 @@
      "tmdb.discover.series.streaming_hbo_max_1899_2.mx6pg004"
     ]
    ],
+   "shelf": "Streaming Services",
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
@@ -244,6 +237,7 @@
      "tmdb.discover.series.streaming_hulu_15_3.mx6pg004"
     ]
    ],
+   "shelf": "Streaming Services",
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
@@ -270,6 +264,7 @@
      "tmdb.discover.series.streaming_prime_video_9_4.mx6pg004"
     ]
    ],
+   "shelf": "Streaming Services",
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
@@ -296,6 +291,7 @@
      "tmdb.discover.series.streaming_apple_tv_350_5.mx6pg004"
     ]
    ],
+   "shelf": "Streaming Services",
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
@@ -322,6 +318,7 @@
      "tmdb.discover.series.streaming_paramount_2616_2303_6.mx6pg004"
     ]
    ],
+   "shelf": "Streaming Services",
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
@@ -349,6 +346,7 @@
      "tmdb.discover.series.streaming_peacock_386_387_7.mx6pg004"
     ]
    ],
+   "shelf": "Streaming Services",
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
@@ -375,6 +373,7 @@
      "tmdb.discover.series.streaming_discovery_520_8.mx6pg004"
     ]
    ],
+   "shelf": "Streaming Services",
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
@@ -397,12 +396,14 @@
      "tmdb.discover.movie.in_theaters.stumpy01"
     ]
    ],
+   "shelf": "Discover",
    "rotate": 3,
-   "pages": 2,
+   "pages": 1,
    "unrated_ok": true,
    "max_age": 1,
    "top10_ok": true,
-   "first": true
+   "first": true,
+   "home_only": false
   },
   {
    "id": "most-anticipated",
@@ -418,11 +419,13 @@
      "mdblist.official.anticipated.series"
     ]
    ],
+   "shelf": "Discover",
    "rotate": 3,
-   "pages": 2,
+   "pages": 1,
    "unrated_ok": true,
    "top10_ok": true,
-   "first": true
+   "first": true,
+   "home_only": false
   },
   {
    "id": "critics-picks",
@@ -438,6 +441,7 @@
      "tmdb.discover.series.critics_picks.stumpy01"
     ]
    ],
+   "shelf": "Discover",
    "rotate": 5,
    "pages": 2
   },
@@ -455,13 +459,14 @@
      "tmdb.discover.series.hidden_gems.stumpy01"
     ]
    ],
+   "shelf": "Discover",
    "rotate": 5,
    "pages": 2,
    "vote_floor": 0.1
   },
   {
-   "id": "movies-everyones-seen",
-   "name": "Movies Everyone's Seen",
+   "id": "crowd-pleasers",
+   "name": "Crowd Pleasers",
    "fallback": "tt0109830",
    "lists": [
     [
@@ -469,6 +474,7 @@
      "tmdb.discover.movie.movies_everyone_s_seen.stumpy01"
     ]
    ],
+   "shelf": "Discover",
    "rotate": 5,
    "pages": 2
   },
@@ -486,6 +492,7 @@
      "tmdb.discover.series.true_stories.stumpy01"
     ]
    ],
+   "shelf": "Discover",
    "rotate": 5,
    "pages": 2
   },
@@ -503,6 +510,7 @@
      "tmdb.discover.series.action.stumpy01"
     ]
    ],
+   "shelf": "Genres",
    "rotate": 7,
    "recent_years": 3,
    "pages": 3,
@@ -537,6 +545,7 @@
      "tmdb.discover.series.animation.stumpy01"
     ]
    ],
+   "shelf": "Genres",
    "rotate": 7,
    "recent_years": 3,
    "pages": 3,
@@ -567,6 +576,7 @@
      "tmdb.discover.series.comedy.stumpy01"
     ]
    ],
+   "shelf": "Genres",
    "rotate": 7,
    "recent_years": 3,
    "pages": 3,
@@ -598,6 +608,7 @@
      "tmdb.discover.series.crime.stumpy01"
     ]
    ],
+   "shelf": "Genres",
    "rotate": 7,
    "recent_years": 3,
    "pages": 3,
@@ -629,6 +640,7 @@
      "tmdb.discover.series.documentary.stumpy01"
     ]
    ],
+   "shelf": "Genres",
    "rotate": 7,
    "recent_years": 3,
    "pages": 3,
@@ -659,6 +671,7 @@
      "tmdb.discover.series.drama.stumpy01"
     ]
    ],
+   "shelf": "Genres",
    "rotate": 7,
    "recent_years": 3,
    "pages": 3,
@@ -672,7 +685,10 @@
     "Anime",
     "Children",
     "Documentary",
-    "Reality"
+    "Reality",
+    "Horror",
+    "Science Fiction",
+    "Fantasy"
    ],
    "shape": "tall"
   },
@@ -690,9 +706,10 @@
      "tmdb.discover.series.family.stumpy01"
     ]
    ],
+   "shelf": "Genres",
    "rotate": 7,
    "recent_years": 3,
-   "pages": 3,
+   "pages": 5,
    "series_max_age": 12,
    "classic_after": 15,
    "lead_genres": [
@@ -700,10 +717,12 @@
     "Children"
    ],
    "skip_genres": [
+    "Animation",
     "Anime",
     "Documentary",
     "Reality"
    ],
+   "lead_depth": 9,
    "shape": "tall"
   },
   {
@@ -716,6 +735,7 @@
      "tmdb.discover.movie.fantasy.stumpy01"
     ]
    ],
+   "shelf": "Genres",
    "rotate": 7,
    "recent_years": 3,
    "pages": 3,
@@ -746,6 +766,7 @@
      "tmdb.discover.movie.horror.stumpy01"
     ]
    ],
+   "shelf": "Genres",
    "rotate": 7,
    "recent_years": 3,
    "pages": 3,
@@ -777,6 +798,7 @@
      "tmdb.discover.series.mystery.stumpy01"
     ]
    ],
+   "shelf": "Genres",
    "rotate": 7,
    "recent_years": 3,
    "pages": 3,
@@ -804,6 +826,7 @@
      "tmdb.discover.movie.rom_coms.stumpy01"
     ]
    ],
+   "shelf": "Genres",
    "rotate": 7,
    "recent_years": 3,
    "pages": 3,
@@ -834,6 +857,7 @@
      "tmdb.discover.series.sci_fi.stumpy01"
     ]
    ],
+   "shelf": "Genres",
    "rotate": 7,
    "recent_years": 3,
    "pages": 3,
@@ -864,6 +888,7 @@
      "tmdb.discover.movie.thriller.stumpy01"
     ]
    ],
+   "shelf": "Genres",
    "rotate": 7,
    "recent_years": 3,
    "pages": 3,
@@ -891,6 +916,7 @@
      "mdblist.248075"
     ]
    ],
+   "shelf": "Seasons",
    "pool": [
     [
      "tt0099785",
@@ -944,6 +970,7 @@
      "tmdb.discover.movie.valentine_s_day.stumpy01"
     ]
    ],
+   "shelf": "Seasons",
    "pool": [
     [
      "tt0034583",
@@ -993,6 +1020,7 @@
      "tmdb.discover.movie.summer_blockbusters.stumpy01"
     ]
    ],
+   "shelf": "Seasons",
    "pool": [
     [
      "tt0073195",
@@ -1050,6 +1078,7 @@
      "tmdb.discover.movie.halloween.stumpy01"
     ]
    ],
+   "shelf": "Seasons",
    "pool": [
     [
      "tt0107120",
@@ -1103,6 +1132,7 @@
      "tmdb.discover.movie.thanksgiving.stumpy01"
     ]
    ],
+   "shelf": "Seasons",
    "pool": [
     [
      "tt0093748",

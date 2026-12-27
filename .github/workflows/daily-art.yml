@@ -44,10 +44,9 @@ jobs:
         with:
           # the same Python as the tests (pyproject.toml); the wheels below are for it
           python-version: "3.14"
-      - name: Install Pillow and PyAV (pinned by hash)
+      - name: Install Pillow (pinned by hash)
         run: |
           echo "pillow==13.0.0 --hash=sha256:e91c2b1cbeae768c98752e67e717e283d68dae45717b41f2d91eaee648e37b7d" > req.txt
-          echo "av==19.1.0 --hash=sha256:11b038fd6a842030fb7d2bc9bb43c1fe3fe57009f98fe7c9ac9a5c26e1c4c190" >> req.txt
           pip install --require-hashes --only-binary=:all: -r req.txt
 
       - name: Start from yesterday's pictures
