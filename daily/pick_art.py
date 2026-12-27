@@ -34,6 +34,7 @@ import os
 import re
 import sys
 import time
+import traceback
 import urllib.request
 from collections.abc import Sequence
 from datetime import UTC, date, datetime, timedelta
@@ -1465,6 +1466,10 @@ def poster_urls(meta: dict) -> list[str]:
     return urls
 
 
+# lists other MDBList users keep up by hand: if their newest title gets this many days old, the
+# owner has walked away from it and the card goes stale with no error (checked Dec 26, 2026);
+# seasonal lists are left out, they rightly stop growing between seasons
+FRESH_LISTS = {"mdblist.86934": 45, "mdblist.2194": 45, "mdblist.18137": 60}
 FIRST_TRIES = 10  # a number-one card looks this far down its list for a usable picture
 # raise when the cards' drawing or picture sources change, so every card redraws on the next run
 ART_DESIGN = "2026-12-26-discover"  # redraw after the Discover lists reached the addon
@@ -1921,6 +1926,7 @@ def run(
     ART_SKIP.clear()
     ART_SKIP.update(art_skip or [])
     used: set[str] = set(skip or [])
+    skipped = set(skip or [])  # titles with bad art: never drawn, whatever the card's rules
     franchises: set[str] = set()
     # the numbered rows' titles and franchises: off every card but What's New (owner's call,
     # Dec 25: a new release there may also be in the top 10)
@@ -2023,6 +2029,7 @@ def run(
         used.add(held[cid])
         return True
 
+    first_ids = {c["id"] for c in cards if c.get("first")}
     # seasons first, so their hand-picked title is theirs and the lists pick around it; then the
     # cards that show their list's number one, so the other cards pick around those
     for card in sorted(cards, key=lambda c: (not c.get("pool"), not c.get("first"))):
@@ -2044,7 +2051,7 @@ def run(
         elif card.get("pool"):
             if keep(card, []):
                 continue
-            # a hand-picked pool, a different one each week, the next one if that fails
+            # a hand-picked pool, a different film every SEASON_DAYS days, the next if one fails
             pool = card["pool"]
             start = (today // SEASON_DAYS) % len(pool)
             key = tmdb_key()
@@ -2070,7 +2077,8 @@ def run(
             # rating floor, no skipping titles other cards or the top 10 show. Taken when the
             # day turns over (4 or 5 am Eastern) and kept all day like the other cards (owner's
             # call: a card that changes mid-day doesn't match the TV's cached hero)
-            if cid in held and not redesign:
+            today_imdb = held.get(cid) if held.get(cid) not in skipped else None
+            if today_imdb and not redesign:
                 picks[cid] = previous[cid]
                 done = True
             kinds = set(card.get("art_kinds") or ["movie", "series"])
@@ -2080,10 +2088,25 @@ def run(
                 if k in kinds
                 for m in read(k, c, cid, card.get("pages", 1))
             ]
+            tried = [] if done else titles[:FIRST_TRIES]
+            if today_imdb and not done:
+                # a new design draws today's title again first, so the card doesn't change
+                # films mid-day (the TV's cached hero would no longer match)
+                found = next((m for m in titles if imdb_of(m) == today_imdb), None)
+                today_meta = found or {
+                    "imdb_id": today_imdb,
+                    "name": previous[cid].get("title", ""),
+                    "type": previous[cid].get("kind", "movie"),
+                }
+                tried = [today_meta] + [m for m in tried if imdb_of(m) != today_imdb]
+            # a card retrying mid-day (on its fallback, or its picture lost) must not take a
+            # title another card holds today, or that card would change mid-day; the other
+            # number-one cards may share it (the same film can top two lists)
+            taken = {i for c, i in held.items() if c != cid and c not in first_ids}
             key = tmdb_key()
-            for meta in titles[:FIRST_TRIES]:
+            for meta in tried:
                 imdb = imdb_of(meta) or ""
-                if not imdb:
+                if not imdb or imdb in skipped or (imdb != today_imdb and imdb in taken):
                     continue
                 urls = image_urls(meta)
                 if key:
@@ -2258,6 +2281,23 @@ def run(
     if fanart_key() and FANART_CALLS["tried"] >= 3 and not FANART_CALLS["answered"]:
         problems.append("the fanart.tv key got no answers: check the FANART_API_KEY secret")
         serious = True
+    for (_kind, catalog_id), titles in lists.items():
+        if catalog_id not in FRESH_LISTS or not titles:
+            continue
+        dates = []
+        for m in titles:
+            try:
+                day = date.fromisoformat(str(m.get("released", ""))[:10]).toordinal()
+            except ValueError:
+                continue
+            if day <= today:  # a title dated ahead would hide a list that stopped growing
+                dates.append(day)
+        if dates and today - max(dates) > FRESH_LISTS[catalog_id]:
+            problems.append(
+                f"{catalog_id}: its newest title is {today - max(dates)} days old, so the list"
+                " may have stopped updating; swap it in tools/build_genres.py"
+            )
+            serious = True
     # GitHub emails the owner on each failed run; once a day is enough
     if serious and history.get("_alerted") == today:
         problems.append("already reported today, so this run is not marked failed")
@@ -2347,6 +2387,24 @@ def addon_base() -> str | None:
     return link.removesuffix("/manifest.json")
 
 
+def crashed(out: Path, error: Exception) -> int:
+    """A crash keeps yesterday's pictures (the workflow pushes out/ as it is) and fails the run
+    at most once a day, like any other problem, so an hourly schedule can't flood the owner's
+    email. Only the error's type is printed: its message could hold a link with keys."""
+    today = (datetime.now(UTC) - timedelta(hours=DAY_STARTS_UTC)).date().toordinal()
+    history_file = out / "history.json"
+    history = json.loads(history_file.read_text()) if history_file.is_file() else {}
+    print(f"note: the card job crashed ({type(error).__name__}); yesterday's pictures stay")
+    # where it crashed (file, line and code only, never the message)
+    print("".join(traceback.format_tb(error.__traceback__)[-4:]))
+    if history.get("_alerted") == today:
+        print("note: already reported today, so this run is not marked failed")
+        return 0
+    history["_alerted"] = today
+    history_file.write_text(json.dumps(history, indent=1) + "\n")
+    return 1
+
+
 def main() -> int:
     config = json.loads(Path(sys.argv[1]).read_text())
     out = Path(sys.argv[2])
@@ -2361,16 +2419,19 @@ def main() -> int:
     day_before = (
         json.loads(history_file.read_text()).get("_day") if history_file.is_file() else None
     )
-    picks, problems, serious = run(
-        cards,
-        out,
-        base,
-        skip=config.get("skip"),
-        top10_skip=config.get("top10_skip"),
-        art_skip=config.get("art_skip"),
-        top10=config.get("top10"),
-        site=config.get("site", ""),
-    )
+    try:
+        picks, problems, serious = run(
+            cards,
+            out,
+            base,
+            skip=config.get("skip"),
+            top10_skip=config.get("top10_skip"),
+            art_skip=config.get("art_skip"),
+            top10=config.get("top10"),
+            site=config.get("site", ""),
+        )
+    except Exception as error:  # noqa: BLE001 - any crash: keep yesterday's pictures, alert once
+        return crashed(out, error)
     changed = stamp(out)
     new_day = json.loads(history_file.read_text()).get("_day") != day_before
     # tell the workflow whether to publish: when a picture changed, and once a day regardless
