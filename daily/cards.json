@@ -205,7 +205,6 @@
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
-   "shape": "square",
    "logo": "netflix.png",
    "tile": {
     "colors": [
@@ -237,7 +236,6 @@
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
-   "shape": "square",
    "logo": "disney-plus.png",
    "tile": {
     "colors": [
@@ -267,7 +265,6 @@
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
-   "shape": "square",
    "logo": "hbo-max.png",
    "tile": {
     "colors": [
@@ -299,7 +296,6 @@
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
-   "shape": "square",
    "logo": "hulu.png",
    "tile": {
     "colors": [
@@ -330,7 +326,6 @@
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
-   "shape": "square",
    "logo": "prime-video.png",
    "tile": {
     "colors": [
@@ -361,7 +356,6 @@
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
-   "shape": "square",
    "logo": "apple-tv.png",
    "tile": {
     "colors": [
@@ -392,7 +386,6 @@
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
-   "shape": "square",
    "logo": "paramount-plus.png",
    "tile": {
     "colors": [
@@ -424,7 +417,6 @@
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
-   "shape": "square",
    "logo": "peacock.png",
    "tile": {
     "colors": [
@@ -456,7 +448,6 @@
    "recent_years": 3,
    "pages": 2,
    "vote_floor": 0.1,
-   "shape": "square",
    "logo": "discovery-plus.png",
    "tile": {
     "colors": [
