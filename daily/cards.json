@@ -168,14 +168,9 @@
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
-   "shape": "square",
    "logo": "netflix.png",
    "tile": {
-    "colors": [
-     "#0d0d0d",
-     "#000000",
-     "#3a0a10"
-    ],
+    "color": "#000000",
     "mark": "#e50914"
    },
    "providers": [
@@ -200,14 +195,9 @@
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
-   "shape": "square",
    "logo": "disney-plus.png",
    "tile": {
-    "colors": [
-     "#1b1464",
-     "#0a0630",
-     "#3f5bb0"
-    ]
+    "color": "#062a3e"
    },
    "providers": [
     337
@@ -230,14 +220,9 @@
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
-   "shape": "square",
    "logo": "hbo-max.png",
    "tile": {
-    "colors": [
-     "#0a0d1f",
-     "#02030a",
-     "#3a3f5c"
-    ],
+    "color": "#000000",
     "scale": 1.2
    },
    "providers": [
@@ -262,14 +247,9 @@
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
-   "shape": "square",
    "logo": "hulu.png",
    "tile": {
-    "colors": [
-     "#0b3d22",
-     "#00120a",
-     "#12663a"
-    ],
+    "color": "#0b1c24",
     "mark": "#1ce783"
    },
    "providers": [
@@ -293,14 +273,9 @@
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
-   "shape": "square",
    "logo": "prime-video.png",
    "tile": {
-    "colors": [
-     "#1b2a3a",
-     "#0a121b",
-     "#2c5a86"
-    ]
+    "color": "#0677fc"
    },
    "providers": [
     9,
@@ -324,14 +299,9 @@
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
-   "shape": "square",
    "logo": "apple-tv.png",
    "tile": {
-    "colors": [
-     "#1c1c1e",
-     "#000000",
-     "#3a3a3c"
-    ],
+    "color": "#000000",
     "scale": 0.9
    },
    "providers": [
@@ -355,14 +325,9 @@
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
-   "shape": "square",
    "logo": "paramount-plus.png",
    "tile": {
-    "colors": [
-     "#0a5bd6",
-     "#001a4d",
-     "#2f7bea"
-    ]
+    "color": "#0064ff"
    },
    "providers": [
     2616,
@@ -387,14 +352,9 @@
    "rotate": 4,
    "recent_years": 3,
    "pages": 2,
-   "shape": "square",
    "logo": "peacock.png",
    "tile": {
-    "colors": [
-     "#141414",
-     "#000000",
-     "#2c2c2c"
-    ]
+    "color": "#000000"
    },
    "providers": [
     386,
@@ -419,14 +379,9 @@
    "recent_years": 3,
    "pages": 2,
    "vote_floor": 0.1,
-   "shape": "square",
    "logo": "discovery-plus.png",
    "tile": {
-    "colors": [
-     "#0b1e6e",
-     "#050a2a",
-     "#2a4cc9"
-    ]
+    "color": "#071860"
    },
    "providers": [
     520

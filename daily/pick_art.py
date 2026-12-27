@@ -43,6 +43,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 FONT = HERE / "fonts" / "InterDisplay-ExtraBold.ttf"
 NUMBER_FONT = HERE / "fonts" / "Anton-Regular.ttf"  # tall narrow top 10 numbers (OFL)
+LABEL_FONT = HERE / "fonts" / "InterDisplay-SemiBold.ttf"  # the film's name on cards and titles
 LOGOS = HERE / "logos"
 CARD_SIZE = (960, 540)
 HERO_SIZE = (1920, 1080)
@@ -70,7 +71,6 @@ TOP10_PICTURE = 0.84  # the picture's share of the width, melting into the strip
 TOP10_POSTER = (600, 900)
 TOP10_POSTER_NUMBER = 0.26  # the number's height on it, bottom left
 TALL_SIZE = (600, 900)  # tall genre cards (2:3, NuvioTV's poster shape)
-SQUARE_SIZE = (720, 720)  # square service tiles
 # daytime and late-night TV, which makes poor card art (TMDB and TVDB name them differently)
 SKIP_GENRES = {"Soap", "Talk", "Talk Show", "News", "Reality", "Game Show"}
 ENGLISH = {"en", "eng"}
@@ -565,6 +565,46 @@ def display(name: str) -> str:
     return name.replace("'", "’")
 
 
+ROMAN = re.compile(r"[IVXLC]+")  # numbered parts stay in capitals (PART II)
+# small words kept lower case when a shouted all-caps name is turned to title case
+SMALL_WORDS = {"a", "an", "and", "as", "at", "by", "for", "in", "of", "on", "or", "the", "to"}
+
+
+def film_name(name: object) -> str:
+    """A film's name as a label: one line, and a shouted all-caps name (THE FURTHER
+    MIS-ADVENTURES OF CLIFF BOOTH) in title case."""
+    text = " ".join(str(name or "").split())[:120]
+    if text.isupper() and sum(c.isalpha() for c in text) > 12:
+
+        def word(i: int, w: str) -> str:
+            core = w.rstrip(":,.!?")  # MISSION: as a word, its colon kept
+            if ROMAN.fullmatch(core) or not all(c.isalpha() or c in "-'’" for c in core):
+                return w  # PART II, WALL·E, 9-1-1: as written
+            low = core.lower()
+            low = low if i and low in SMALL_WORDS else low[:1].upper() + low[1:]
+            return low + w[len(core) :]
+
+        text = " ".join(word(i, w) for i, w in enumerate(text.split(" ")))
+    return display(text)
+
+
+def film_year(meta: dict | None) -> str:
+    """The year a title came out (a show's first year), or nothing."""
+    found = re.search(
+        r"(?:19|20)\d\d", str((meta or {}).get("releaseInfo") or (meta or {}).get("year") or "")
+    )
+    return found.group(0) if found else ""
+
+
+def fit_line(font, text: str, room: float) -> str:
+    """The text, cut with an ellipsis if it is wider than room."""
+    if font.getlength(text) <= room:
+        return text
+    while text and font.getlength(text.rstrip(" :,-") + "…") > room:
+        text = text[:-1]
+    return text.rstrip(" :,-") + "…" if text else ""
+
+
 def title_font(name: str, w: int, h: int):
     """The name's type: 15% of the card's height, smaller only if it would not fit."""
     from PIL import ImageFont
@@ -927,15 +967,48 @@ def name_fade(card):
 FADE_INK = (8, 8, 8)
 
 
-def letter(image, name: str, logo: str | None = None, art_data: bytes | None = None):
+def corner_label(card, film: str, pad: int) -> None:
+    """The film or show on the card, its name small in the top right corner (owner's ask,
+    Dec 27, 2026), over a soft dark corner and shadow so it reads on a bright picture."""
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+
+    if not film:
+        return
+    w, h = card.size
+    wide = w > h
+    # readable from the couch: about 11 dp tall on the TV's wide and tall cards
+    font = ImageFont.truetype(str(LABEL_FONT), round(h * 0.083) if wide else round(w * 0.097))
+    text = fit_line(font, film, w * (0.62 if wide else 0.84))
+    if not text:
+        return
+    corner = ImageChops.multiply(
+        ramp(w, [(0, 0), (0.35 if wide else 0.1, 0), (1, 255)]).resize((w, h)),
+        ramp(h, [(0, 175), (0.34 if wide else 0.22, 0), (1, 0)])
+        .transpose(Image.Transpose.ROTATE_270)
+        .resize((w, h)),
+    )
+    card.paste(Image.new("RGB", (w, h), FADE_INK), (0, 0), corner)
+    top = round(pad * 0.75)
+    shadow = Image.new("L", (w, h))
+    ImageDraw.Draw(shadow).text((w - pad, top), text, font=font, fill=170, anchor="ra")
+    card.paste(
+        Image.new("RGB", (w, h), (0, 0, 0)), (0, 0), shadow.filter(ImageFilter.GaussianBlur(6))
+    )
+    ImageDraw.Draw(card).text((w - pad, top), text, font=font, fill=(255, 255, 255), anchor="ra")
+
+
+def letter(
+    image, name: str, logo: str | None = None, art_data: bytes | None = None, film: str = ""
+):
     """The card's name (or service logo) bottom left, over a dark fade made stronger where the
-    picture is bright, so the name always reads."""
+    picture is bright, so the name always reads; the film on it named small top right."""
     from PIL import Image, ImageDraw
 
     w, h = image.size
     card = image.convert("RGB")
     card = Image.composite(Image.new("RGB", (w, h), FADE_INK), card, name_fade(card))
     pad = round(w * 0.06)  # clear of the tile's rounded corners and TV overscan
+    corner_label(card, film, pad)
     if logo:
         mark = service_logo(logo, w, h)
         card.paste(mark, (pad, round(h - pad * 0.75 - mark.height)), mark)
@@ -1057,7 +1130,7 @@ def tall_crop(picture: bytes) -> bytes:
     return out.getvalue()
 
 
-def tall_card(hero: bytes, name: str) -> bytes:
+def tall_card(hero: bytes, name: str, film: str = "") -> bytes:
     """A tall (2:3) category card cut from the card's own hero around its subject, with the
     card's name over the same dark fade as the wide card."""
     from PIL import Image
@@ -1071,32 +1144,22 @@ def tall_card(hero: bytes, name: str) -> bytes:
         (w, h), Image.Resampling.LANCZOS
     )
     out = io.BytesIO()
-    letter(picture, name).save(out, "JPEG", quality=84, optimize=True, progressive=True)
+    letter(picture, name, film=film).save(out, "JPEG", quality=84, optimize=True, progressive=True)
     return out.getvalue()
 
 
-def square_tile(logo: str, tile: dict) -> bytes:
-    out = io.BytesIO()
-    service_tile(logo, tile, SQUARE_SIZE).save(
-        out, "JPEG", quality=84, optimize=True, progressive=True
-    )
-    return out.getvalue()
-
-
-def shaped_cards(out: Path, cards: list[dict]) -> None:
-    """The tall and square versions of cards whose shelf shows them that shape (layout C, owner's
-    pick Dec 26): art/<id>-tall.jpg from the card's hero, art/<id>-square.jpg for a service.
-    Drawn the same from the same hero, so an unchanged card keeps the same bytes."""
+def shaped_cards(out: Path, cards: list[dict], films: dict[str, str] | None = None) -> None:
+    """The tall versions of cards whose shelf shows them that shape (layout C, owner's pick
+    Dec 26): art/<id>-tall.jpg from the card's hero, with the film named on it (films). Drawn
+    the same from the same hero and film, so an unchanged card keeps the same bytes."""
+    films = films or {}
     for card in cards:
         shape = card.get("shape")
         file = out / "art" / f"{card['id']}-{shape}.jpg"
         hero = out / "hero" / f"{card['id']}.jpg"
-        if shape == "square" and card.get("logo") and card.get("tile"):
-            data = square_tile(card["logo"], card["tile"])
-        elif shape == "tall" and hero.is_file():
-            data = tall_card(hero.read_bytes(), card["name"])
-        else:
+        if shape != "tall" or not hero.is_file():
             continue
+        data = tall_card(hero.read_bytes(), card["name"], films.get(card["id"], ""))
         if not file.is_file() or file.read_bytes() != data:
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_bytes(data)
@@ -1107,35 +1170,35 @@ def rgb(color: str) -> tuple[int, int, int]:
     return (int(value[0:2], 16), int(value[2:4], 16), int(value[4:6], 16))
 
 
+SERVICE_LOGO_GROW = 1.8  # the logo's size on the tile (owner, Dec 27: larger logos)
+
+
 def service_tile(logo: str, tile: dict, size: tuple[int, int] = CARD_SIZE):
-    """A streaming service's card: its logo, centred, on its own colours, drawn at twice size
-    and made smaller. Drawn the same every run, so its bytes (and the apps' cached copy) never
-    change."""
-    from PIL import Image, ImageDraw, ImageFilter
+    """A streaming service's card: its logo, centred and sharp, on its one flat brand colour
+    (owner's call Dec 27, 2026: the old glow and fade looked blurry and off-colour). Drawn at
+    twice size and made smaller, the same every run, so its bytes (and the apps' cached copy)
+    never change."""
+    from PIL import Image
 
     w, h = size[0] * 2, size[1] * 2
-    top, bottom, glow = (rgb(c) for c in tile["colors"])
-    column = Image.new("RGB", (1, h))
-    for y in range(h):
-        t = y / (h - 1)
-        column.putpixel(
-            (0, y), tuple(round(a + (b - a) * t) for a, b in zip(top, bottom, strict=True))
-        )
-    card = column.resize((w, h))
-    halo = Image.new("L", (w, h))
-    ImageDraw.Draw(halo).ellipse((w * 0.2, h * 0.1, w * 0.8, h * 0.9), fill=150)
-    card = Image.composite(
-        Image.new("RGB", (w, h), glow), card, halo.filter(ImageFilter.GaussianBlur(220 * w / 1920))
-    )
+    card = Image.new("RGB", (w, h), rgb(tile["color"]))
     # a per-service nudge where equal sizing still looks off by eye (HBO Max's dense block)
-    grow = float(tile.get("scale", 1.0))
-    mark = service_logo(logo, round(w * 1.3 * grow), round(h * 1.3 * grow))
+    grow = float(tile.get("scale", 1.0)) * SERVICE_LOGO_GROW
+    mark = service_logo(logo, round(w * grow), round(h * grow))
     if tile.get("mark"):
         tinted = Image.new("RGBA", mark.size, (*rgb(tile["mark"]), 0))
         tinted.putalpha(mark.getchannel("A"))
         mark = tinted
     card.paste(mark, ((w - mark.width) // 2, (h - mark.height) // 2), mark)
     return card.resize(size, Image.Resampling.LANCZOS)
+
+
+def tile_jpeg(card) -> bytes:
+    """A service tile as a JPEG: full colour detail (no chroma subsampling), so a red or green
+    logo's edges stay sharp."""
+    out = io.BytesIO()
+    card.save(out, "JPEG", quality=92, optimize=True, progressive=True, subsampling=0)
+    return out.getvalue()
 
 
 def focus_ready(art) -> bool:
@@ -1156,14 +1219,22 @@ def names_a_genre(title: str) -> bool:
     return bool(set(re.findall(r"[a-z]+", title.lower())) & GENRE_WORDS)
 
 
-def title_logo(name: str, logo: str | None = None, art_data: bytes | None = None) -> bytes:
-    """The TV app's focus title, on a clear background: the card's name big, on one line, with
-    the film's own title art small above it (left off when it would not read), or a service's
-    logo in the name's place. Sized like Apple TV's title art (owner's pick, Dec 25 night):
-    the app fits the picture into a 220 by 100 dp box, so a short name fills its height and a
-    long one shrinks to its width. Long ones get clear space on top, so every title sits on
-    the box's bottom edge."""
-    from PIL import Image, ImageDraw, ImageFilter, ImageStat
+def title_logo(
+    name: str,
+    logo: str | None = None,
+    art_data: bytes | None = None,
+    label: tuple[str, str] | None = None,
+) -> bytes:
+    """The TV app's focus title, on a clear background: the card's name big, on one line, or a
+    service's logo in the name's place, and above it, in the top left, a small line naming the
+    film or show the card shows today and its year (owner's ask, Dec 27, 2026: not right next to
+    the name). The app fits the picture into a 220 by 100 dp box (Apple TV's title art size,
+    owner's pick Dec 25), so every picture is that box's shape: a long name gets smaller type
+    instead of a wider picture, and the film line is the same size on every card.
+
+    art_data is the film's own title art, drawn small where the film line goes; it is used only
+    when CARD_TITLE_ART is on and then replaces the film line."""
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageStat
 
     art = None if logo else open_art(art_data)
     if art is not None and not focus_ready(art):
@@ -1172,13 +1243,17 @@ def title_logo(name: str, logo: str | None = None, art_data: bytes | None = None
     ascent, descent = font.getmetrics()
     top = font.getbbox("H")[1]  # from the top of the line to the top of the capitals
     cap = ascent - top
-    # the name's line runs from the top of its capitals to the lowest descender; the art's row
-    # above it is kept even when empty, so the name sits at the same place on every card
-    band = ascent + descent - top
-    row, gap = round(font.size * 0.62), round(font.size * 0.16)
+    band = ascent + descent - top  # the name's line: top of its capitals to its lowest descender
+    small = ImageFont.truetype(str(LABEL_FONT), round(cap * 0.46))
+    s_ascent, s_descent = small.getmetrics()
+    s_top = small.getbbox("H")[1]
+    row = s_ascent + s_descent - s_top  # the film line's row, kept even when empty
+    gap = round(cap * 0.7)  # clear space between the film line and the name
     height = row + gap + band
-    widest = round(height * FOCUS_BOX)  # wider than this, the app starts shrinking it
-    baseline = row + gap + cap
+    widest = round(height * FOCUS_BOX)  # the box's shape
+    baseline = row + gap + cap  # the name's baseline, the same on every card
+    mark = Image.new("RGBA", (widest, height))
+    draw = ImageDraw.Draw(mark)
     if logo:
         # every logo covers the same area as a wordmark about as tall as the names' capitals
         # (so a stacked HBO Max or a round Disney+ isn't tiny next to Netflix), sitting on the
@@ -1193,32 +1268,36 @@ def title_logo(name: str, logo: str | None = None, art_data: bytes | None = None
         by_area = (area / (sign.width * sign.height)) ** 0.5
         by_ink = (area * 0.45 / max(1.0, ink)) ** 0.5
         scale = max((by_area * by_ink) ** 0.5, cap * 0.8 / sign.height)
-        scale = min(scale, widest / sign.width, baseline / sign.height)
+        scale = min(scale, widest / sign.width, (cap + gap * 0.5) / sign.height)
         sign = fit_art(sign, sign.width * scale, sign.height * scale)
-        mark = Image.new("RGBA", (sign.width, height))
         mark.alpha_composite(sign, (0, baseline - sign.height))
+        name_top = baseline - sign.height
     else:
         text = display(name)  # one line always (owner's call, Dec 25)
-        left, _, right, _ = font.getbbox(text)
-        if art is not None:
-            art = fit_art(art, max((right - left) * 0.8, widest * 0.8), row)
-        mark = Image.new("RGBA", (max(right - left, art.width if art else 0), height))
-        ImageDraw.Draw(mark).text(
-            (-left, baseline), text, font=font, fill=(255, 255, 255, 255), anchor="ls"
+        while font.getlength(text) > widest and font.size > 24:
+            font = ImageFont.truetype(str(FONT), font.size - 2)  # long names: smaller type
+        left = font.getbbox(text)[0]
+        draw.text((-left, baseline), text, font=font, fill=(255, 255, 255, 255), anchor="ls")
+        name_top = baseline + font.getbbox("H", anchor="ls")[1]
+    if art is not None:
+        art = fit_art(art, widest * 0.8, row + gap * 0.6)
+        mark.alpha_composite(art, (0, max(0, name_top - round(gap * 0.4) - art.height)))
+    elif label and label[0]:
+        film, year = label
+        line = f"{film} · {year}" if year else film
+        if small.getlength(line) > widest:
+            line = fit_line(small, film, widest)  # the year goes first, then the name is cut
+        left = small.getbbox(line)[0]
+        draw.text(
+            (-left, s_ascent - s_top), line, font=small, fill=(232, 232, 232, 255), anchor="ls"
         )
-        if art is not None:
-            mark.alpha_composite(art, (0, row - art.height))
     pad = 24
-    size = (mark.width + 2 * pad, mark.height + 2 * pad)
-    # a long title gets clear space on top, so the app's fit (centred in its box) still puts
-    # it on the box's bottom edge with the short ones
-    lift = max(0, round(size[0] / FOCUS_BOX) - size[1])
-    out = Image.new("RGBA", (size[0], size[1] + lift))
+    out = Image.new("RGBA", (mark.width + 2 * pad, mark.height + 2 * pad))
     # a soft shadow so the title reads on a bright backdrop
     shadow = Image.new("RGBA", out.size)
-    shadow.paste((0, 0, 0, 150), (pad, pad + lift), mark)
+    shadow.paste((0, 0, 0, 150), (pad, pad), mark)
     out = Image.alpha_composite(out, shadow.filter(ImageFilter.GaussianBlur(10)))
-    out.alpha_composite(mark, (pad, pad + lift))
+    out.alpha_composite(mark, (pad, pad))
     data = io.BytesIO()
     out.save(data, "PNG", optimize=True)
     return data.getvalue()
@@ -1231,6 +1310,7 @@ def render(
     art: bytes | None = None,
     tile: dict | None = None,
     shown: dict | None = None,
+    film: str = "",
 ) -> tuple[bytes, bytes]:
     """The lettered card and the plain hero backdrop, both 16:9 JPEGs. shown["art"] says
     whether the film's title art made it onto the card.
@@ -1246,11 +1326,14 @@ def render(
     fitted = ImageOps.fit(source, CARD_SIZE, Image.Resampling.LANCZOS)
     vet(fitted, bool(logo and not tile))
     hero = ImageOps.fit(source, HERO_SIZE, Image.Resampling.LANCZOS)
-    card = service_tile(logo, tile) if logo and tile else letter(fitted, name, logo, art)
+    card = service_tile(logo, tile) if logo and tile else letter(fitted, name, logo, art, film)
     if shown is not None:
         shown["art"] = bool(card.info.get("title_art"))
     out_card, out_hero = io.BytesIO(), io.BytesIO()
-    card.save(out_card, "JPEG", quality=84, optimize=True, progressive=True)
+    if logo and tile:
+        out_card.write(tile_jpeg(card))
+    else:
+        card.save(out_card, "JPEG", quality=84, optimize=True, progressive=True)
     hero.save(out_hero, "JPEG", quality=80, optimize=True, progressive=True)
     return out_card.getvalue(), out_hero.getvalue()
 
@@ -1388,11 +1471,13 @@ def draw_from(
     imdb: str | None = None,
     meta: dict | None = None,
     need_art: bool = False,
+    label: tuple[str, str] | None = None,
 ) -> bool:
-    """Draw the card, its hero and its focus title. Of the first PICK_FROM backdrops that load
-    and pass the checks, the one that shows the most of its subject beside the TV's fades is
-    used (by_subject). Only download and picture problems move on to the next source; anything
-    else (a missing font or logo) stops the run."""
+    """Draw the card, its hero and its focus title. label is the film's name and year for the
+    card's corner and the focus title (from meta when not given). Of the first PICK_FROM
+    backdrops that load and pass the checks, the one that shows the most of its subject beside
+    the TV's fades is used (by_subject). Only download and picture problems move on to the next
+    source; anything else (a missing font or logo) stops the run."""
     from PIL import UnidentifiedImageError
 
     art: bytes | None = None
@@ -1400,6 +1485,8 @@ def draw_from(
     need_art = need_art and CARD_TITLE_ART
     found: list[tuple[float, bytes]] = []
     small_logo = bool(card.get("logo") and not card.get("tile"))
+    if label is None:
+        label = (film_name(meta.get("name")), film_year(meta)) if meta else ("", "")
     for url in urls:
         if len(found) >= PICK_FROM or (deadline is not None and time.monotonic() > deadline):
             break
@@ -1431,7 +1518,9 @@ def draw_from(
     for data in by_subject(found):
         shown: dict = {}
         try:
-            pictures = render(data, card["name"], card.get("logo"), art, card.get("tile"), shown)
+            pictures = render(
+                data, card["name"], card.get("logo"), art, card.get("tile"), shown, label[0]
+            )
         except (UnidentifiedImageError, ValueError):
             continue
         if need_art and not shown.get("art"):
@@ -1439,7 +1528,7 @@ def draw_from(
         save(out, card, pictures)
         (out / "logo").mkdir(parents=True, exist_ok=True)
         (out / "logo" / f"{card['id']}.png").write_bytes(
-            title_logo(card["name"], card.get("logo"), art if shown.get("art") else None)
+            title_logo(card["name"], card.get("logo"), art if shown.get("art") else None, label)
         )
         return True
     return False
@@ -1472,11 +1561,11 @@ def poster_urls(meta: dict) -> list[str]:
 FRESH_LISTS = {"mdblist.86934": 45, "mdblist.2194": 45, "mdblist.18137": 60}
 FIRST_TRIES = 10  # a number-one card looks this far down its list for a usable picture
 # raise when the cards' drawing or picture sources change, so every card redraws on the next run
-ART_DESIGN = "2026-12-26-discover"  # redraw after the Discover lists reached the addon
+ART_DESIGN = "2026-12-27-film-names"  # redraw: the film named on every card and focus title
 TOP10_HERO = "b"  # raise when the top 10 big pictures' choice changes: all redrawn next run
 # raise when the tile design changes: w = wide 16:9 tile, x = smaller number, y = tall poster
-# tiles that open into the wide one (Dec 26)
-TILE_STYLE = "y"
+# tiles that open into the wide one (Dec 26), z = title art beside the number (Dec 27)
+TILE_STYLE = "z"
 
 
 def rank_number(rank: int, height: int, room: int):
@@ -1601,15 +1690,24 @@ def wide_tile(rank: int, picture: bytes, art: bytes | None = None, poster: bool 
     return out.getvalue()
 
 
-def poster_tile(rank: int, poster: bytes) -> bytes:
+def poster_tile(rank: int, poster: bytes, art: bytes | None = None, name: str = "") -> bytes:
     """A tall top 10 tile (layout C): a tall picture (a cut of the title's big picture, or its
     poster) filling it, its rank as a white number bottom left (TOP10_POSTER_NUMBER of the
-    height) over a soft dark corner."""
-    from PIL import Image, ImageOps
+    height) over a soft dark corner, and the title's English title art beside the number
+    (owner's pick Dec 27, 2026: the names showed only on focus), like Netflix's top 10, or its
+    name in plain type where the title art would not read."""
+    from PIL import Image, ImageDraw, ImageFont, ImageOps
 
     w, h = TOP10_POSTER
     with Image.open(io.BytesIO(poster)) as opened:
         tile = ImageOps.fit(opened.convert("RGB"), (w, h), Image.Resampling.LANCZOS)
+    title = open_art(art)
+    if title is not None and not focus_ready(title):
+        title = None  # dark or hairline title art would vanish on the dark bottom
+    if title is not None or name:
+        # a darker bottom, so the title art reads on a bright picture
+        bottom = ramp(h, [(0, 0), (0.55, 0), (1, 200)]).transpose(Image.Transpose.ROTATE_270)
+        tile.paste(Image.new("RGB", (w, h), (0, 0, 0)), (0, 0), bottom.resize((w, h)))
     # darker toward the bottom left corner, so the number reads on a bright poster
     rise = ramp(h, [(0, 0), (0.6, 0), (1, 170)]).transpose(Image.Transpose.ROTATE_270)
     side = ramp(w, [(0, 255), (0.7, 60), (1, 0)])
@@ -1623,6 +1721,16 @@ def poster_tile(rank: int, poster: bytes) -> bytes:
     x = round(w * 0.06) - pad
     y = h - number.height + pad - round(h * 0.04)
     tile.paste(number, (x, y), number)
+    right = x + number.width - pad + round(w * 0.05)  # beside the number
+    room = w - right - round(w * 0.05)
+    bottom_edge = y + number.height - pad  # the number's foot
+    if title is not None:
+        title = fit_art(title, room, h * 0.15)
+        tile.paste(title, (right + (room - title.width) // 2, bottom_edge - title.height), title)
+    elif name:
+        font = ImageFont.truetype(str(LABEL_FONT), round(h * 0.07))
+        text = fit_line(font, name, room)
+        ImageDraw.Draw(tile).text((right, bottom_edge), text, font=font, fill="white", anchor="ls")
     out = io.BytesIO()
     tile.save(out, "JPEG", quality=86, optimize=True, progressive=True, subsampling=0)
     return out.getvalue()
@@ -1784,13 +1892,21 @@ def top_ten(
             tall_name = name.removesuffix(".jpg") + "-p.jpg"
             tall_path = folder / tall_name
             if not tall_path.is_file() and hero_file.is_file():
-                tall_path.write_bytes(poster_tile(rank, tall_crop(hero_file.read_bytes())))
+                art_data = logo_file.read_bytes() if logo_file.is_file() else None
+                tall_path.write_bytes(
+                    poster_tile(
+                        rank,
+                        tall_crop(hero_file.read_bytes()),
+                        art_data,
+                        film_name(meta.get("name")),
+                    )
+                )
             if not tall_path.is_file():
                 for url in poster_urls(meta):
                     if time.monotonic() > deadline:
                         break
                     try:
-                        tall_path.write_bytes(poster_tile(rank, fetch(url)))
+                        tall_path.write_bytes(poster_tile(rank, fetch(url)))  # its own title on it
                         break
                     except (*FETCH_ERRORS, UnidentifiedImageError):
                         continue
@@ -1877,7 +1993,7 @@ def rotation_window(past: dict, rotate: int, today: int) -> int:
 
 def check_files(cards: list[dict]) -> None:
     """Every file the drawing needs is here, before anything is fetched."""
-    needed = [FONT, NUMBER_FONT] + [LOGOS / c["logo"] for c in cards if c.get("logo")]
+    needed = [FONT, NUMBER_FONT, LABEL_FONT] + [LOGOS / c["logo"] for c in cards if c.get("logo")]
     missing = [p.name for p in needed if not p.is_file()]
     if missing:
         raise FileNotFoundError(f"missing: {', '.join(missing)}")
@@ -1914,6 +2030,7 @@ def run(
     today_keys: dict[str, list[str]] = {}
     this_year = date.fromordinal(today).year
     picks: dict = {}
+    late = False  # a card ran out of time this run
     problems: list[str] = []
     serious = False
     TMDB_CALLS.update(tried=0, answered=0)
@@ -2062,7 +2179,15 @@ def run(
                         continue
                     if imdb not in pictures:
                         pictures[imdb] = backdrops_of(imdb)  # hand-picked, so always shown
-                    if draw_from(out, card, pictures[imdb], deadline, imdb, need_art=need_art):
+                    if draw_from(
+                        out,
+                        card,
+                        pictures[imdb],
+                        deadline,
+                        imdb,
+                        need_art=need_art,
+                        label=(film_name(name), ""),
+                    ):
                         picks[cid] = {"imdb": imdb, "title": name, "kind": "pool"}
                         franchises |= franchise({"name": name})
                         done = True
@@ -2100,6 +2225,7 @@ def run(
                     "imdb_id": today_imdb,
                     "name": previous[cid].get("title", ""),
                     "type": previous[cid].get("kind", "movie"),
+                    "releaseInfo": previous[cid].get("year", ""),
                 }
                 tried = [today_meta] + [m for m in tried if imdb_of(m) != today_imdb]
             # a card retrying mid-day (on its fallback, or its picture lost) must not take a
@@ -2123,6 +2249,7 @@ def run(
                         "imdb": imdb,
                         "title": str(meta.get("name", ""))[:120],
                         "kind": str(meta.get("type", "")),
+                        "year": film_year(meta),
                     }
                     franchises |= franchise(meta)
                     today_keys[cid] = sorted(franchise(meta))
@@ -2197,6 +2324,7 @@ def run(
                             "imdb": imdb,
                             "title": str(meta.get("name", ""))[:120],
                             "kind": str(meta.get("type", "")),
+                            "year": film_year(meta),
                         }
                         franchises |= franchise(meta)
                         today_keys[cid] = sorted(franchise(meta))
@@ -2206,6 +2334,7 @@ def run(
                     break
         if not done and time.monotonic() > deadline:
             problems.append(f"{cid}: ran out of time")
+            late = True
         if done:
             used.add(picks[cid]["imdb"])
             if picks[cid]["imdb"] == held.get(cid):
@@ -2256,23 +2385,28 @@ def run(
             problems.append(f"{cid}: no picture at all")
             serious = True
 
-    # a drawn card wrote its own focus title; a kept one still has it. Service logos never
-    # change, and any card left without one gets its name.
+    # every card's focus title, from today's pick: the card's name (or service logo) and the
+    # film it shows, so a kept card and a service (whose logo is redrawn each run) keep
+    # theirs. Drawn the same from the same pick, so an unchanged one keeps its bytes.
     (out / "logo").mkdir(parents=True, exist_ok=True)
+    films: dict[str, str] = {}
     for card in cards:
         if card.get("logo") and card.get("tile") and (out / "art" / f"{card['id']}.jpg").is_file():
             # a service's tile never changes, even on a day its lists can't be read
-            tile = io.BytesIO()
-            service_tile(card["logo"], card["tile"]).save(
-                tile, "JPEG", quality=84, optimize=True, progressive=True
+            (out / "art" / f"{card['id']}.jpg").write_bytes(
+                tile_jpeg(service_tile(card["logo"], card["tile"]))
             )
-            (out / "art" / f"{card['id']}.jpg").write_bytes(tile.getvalue())
+        pick = picks.get(card["id"]) or {}
+        named = pick.get("kind") != "fallback" and bool(pick.get("title"))
+        films[card["id"]] = film_name(pick.get("title")) if named else ""
+        label = (films[card["id"]], str(pick.get("year", ""))) if named else None
         logo = out / "logo" / f"{card['id']}.png"
-        if card.get("logo") or not logo.is_file():
-            data = title_logo(card["name"], card.get("logo"))
-            if not logo.is_file() or logo.read_bytes() != data:
-                logo.write_bytes(data)
-    shaped_cards(out, cards)
+        if CARD_TITLE_ART and not card.get("logo") and logo.is_file():
+            continue  # a drawn card's title may carry the film's title art: keep it
+        data = title_logo(card["name"], card.get("logo"), label=label)
+        if not logo.is_file() or logo.read_bytes() != data:
+            logo.write_bytes(data)
+    shaped_cards(out, cards, films)
     problems += hero_videos(out, cards, history, deadline + FALLBACK_SECONDS)
     if base is None:
         problems.append("no addon link: every card is on its fallback")
@@ -2308,7 +2442,9 @@ def run(
     elif serious:
         history["_alerted"] = today
     history["_day"] = today
-    history["_design"] = ART_DESIGN
+    if not late:
+        # a card that ran out of time kept its old drawing: the next run redraws it
+        history["_design"] = ART_DESIGN
     cache_file.write_text(json.dumps({"day": today, "pages": deep}, ensure_ascii=False) + "\n")
     for cid, pick in picks.items():
         if pick.get("imdb") and pick.get("kind") != "fallback":
