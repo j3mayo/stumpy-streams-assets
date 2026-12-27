@@ -2067,12 +2067,16 @@ def run(
             # the title at the top of the card's first list, the one the owner sees first on
             # opening it (owner's call, Dec 26, 2026: Rising showed Elf, which wasn't in it);
             # the next one down only when a title has no usable picture. No rotation, no
-            # rating floor, no skipping titles other cards or the top 10 show, and it follows
-            # the list through the day rather than waiting for tomorrow
+            # rating floor, no skipping titles other cards or the top 10 show. Taken when the
+            # day turns over (4 or 5 am Eastern) and kept all day like the other cards (owner's
+            # call: a card that changes mid-day doesn't match the TV's cached hero)
+            if cid in held and not redesign:
+                picks[cid] = previous[cid]
+                done = True
             kinds = set(card.get("art_kinds") or ["movie", "series"])
             titles = [
                 m
-                for k, c in card["lists"]
+                for k, c in ([] if done else card["lists"])
                 if k in kinds
                 for m in read(k, c, cid, card.get("pages", 1))
             ]
@@ -2081,10 +2085,6 @@ def run(
                 imdb = imdb_of(meta) or ""
                 if not imdb:
                     continue
-                if imdb == held.get(cid) and not redesign:
-                    picks[cid] = previous[cid]  # still number one: nothing to redraw
-                    done = True
-                    break
                 urls = image_urls(meta)
                 if key:
                     best, popular = tmdb_backdrops(meta, key, 0.0, date.fromordinal(today))
