@@ -2029,7 +2029,6 @@ def run(
         used.add(held[cid])
         return True
 
-    first_ids = {c["id"] for c in cards if c.get("first")}
     # seasons first, so their hand-picked title is theirs and the lists pick around it; then the
     # cards that show their list's number one, so the other cards pick around those
     for card in sorted(cards, key=lambda c: (not c.get("pool"), not c.get("first"))):
@@ -2073,11 +2072,15 @@ def run(
         elif card.get("first"):
             # the title at the top of the card's first list, the one the owner sees first on
             # opening it (owner's call, Dec 26, 2026: Rising showed Elf, which wasn't in it);
-            # the next one down only when a title has no usable picture. No rotation, no
-            # rating floor, no skipping titles other cards or the top 10 show. Taken when the
+            # the next one down only when a title has no usable picture or another card
+            # already shows it (owner's call, Dec 27, 2026: Trending and Popular This Week both
+            # showed the same film). No rotation, no rating floor, no skipping the top 10's
+            # titles. Taken when the
             # day turns over (4 or 5 am Eastern) and kept all day like the other cards (owner's
             # call: a card that changes mid-day doesn't match the TV's cached hero)
-            today_imdb = held.get(cid) if held.get(cid) not in skipped else None
+            # a title a card earlier in the order already took this run (the same film topping
+            # two lists) moves this card on to its next one down
+            today_imdb = held.get(cid) if held.get(cid) not in skipped | used else None
             if today_imdb and not redesign:
                 picks[cid] = previous[cid]
                 done = True
@@ -2100,9 +2103,9 @@ def run(
                 }
                 tried = [today_meta] + [m for m in tried if imdb_of(m) != today_imdb]
             # a card retrying mid-day (on its fallback, or its picture lost) must not take a
-            # title another card holds today, or that card would change mid-day; the other
-            # number-one cards may share it (the same film can top two lists)
-            taken = {i for c, i in held.items() if c != cid and c not in first_ids}
+            # title another card holds today, or that card would change mid-day; nor one a card
+            # earlier in the order took this run
+            taken = used | {i for c, i in held.items() if c != cid}
             key = tmdb_key()
             for meta in tried:
                 imdb = imdb_of(meta) or ""
