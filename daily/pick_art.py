@@ -66,10 +66,12 @@ TOP10_GROUND = (36, 36, 36)  # NuvioTV's card colour (#242424, Theme.kt), so no 
 TOP10_NUMBER = 0.42
 TOP10_NUMBER_ROOM = 0.19  # the strip the number stands in, as a share of the tile's width
 TOP10_PICTURE = 0.84  # the picture's share of the width, melting into the strip
-# the tall poster tile the Top 10 rows show at rest (layout C, owner's pick Dec 26); the app
-# opens the focused one into the wide tile (landscapePoster)
-TOP10_POSTER = (600, 900)
-TOP10_POSTER_NUMBER = 0.26  # the number's height on it, bottom left
+# the square tile the Top 10 rows show at rest (owner's pick Dec 27, 2026, Netflix style): a
+# big outlined number in the left third, the title's real poster (2:3, its own title printed on
+# it) in the rest; the app opens the focused one into the wide tile (landscapePoster)
+TOP10_SQUARE = (900, 900)
+TOP10_SQUARE_NUMBER = 0.86  # the number's height, as a share of the tile's
+TOP10_HIDDEN = 0.22  # the share of the number standing behind the poster (more for a 10)
 TALL_SIZE = (600, 900)  # tall genre cards (2:3, NuvioTV's poster shape)
 # daytime and late-night TV, which makes poor card art (TMDB and TVDB name them differently)
 SKIP_GENRES = {"Soap", "Talk", "Talk Show", "News", "Reality", "Game Show"}
@@ -605,43 +607,22 @@ def fit_line(font, text: str, room: float) -> str:
     return text.rstrip(" :,-") + "…" if text else ""
 
 
-def film_lines(font, film: str, year: str, room: float) -> list[str]:
-    """The focus title's film line: "Name · Year" on one line when it fits, else on two (owner's
-    ask, Dec 27, 2026: no "..." while the box has room). The break goes after a colon or before
-    a dash when both halves fit (a title and its subtitle), else where the two lines are most
-    even, the year ending the second line; a hyphenated word may break after its hyphen. The
-    year goes when it won't fit, and the name is cut with an ellipsis only when even two lines
-    can't hold it."""
-    tail = f" · {year}" if year else ""
-    if font.getlength(film + tail) <= room:
-        return [film + tail]
-    # (end of the first line, start of the second): at each space, and after a word's hyphen
-    breaks = [(m.start(), m.end()) for m in re.finditer(r" +", film)]
-    breaks += [(m.end(), m.end()) for m in re.finditer(r"(?<=\w)-(?=\w)", film)]
-    for ending in (tail, ""):
-        fits = [
-            (film[:a], film[b:] + ending)
-            for a, b in sorted(breaks)
-            if font.getlength(film[:a]) <= room and font.getlength(film[b:] + ending) <= room
-        ]
-        if not fits:
-            continue
-        natural = [(a, b) for a, b in fits if a.endswith(":") or b.startswith(("- ", "– "))]
-        # a break at a space before one after a word's own hyphen
-        words = [(a, b) for a, b in fits if not re.search(r"\w-$", a)] or fits
-        a, b = min(
-            natural or words, key=lambda ab: max(font.getlength(ab[0]), font.getlength(ab[1]))
-        )
-        # a dash left alone at the end of the first line goes: the break already parts them
-        return [a[:-2] if a.endswith((" -", " –")) else a, b]
-    if font.getlength(film) <= room:
-        return [film]  # one long word: the year goes
-    # too long for two lines: the first line as full as it goes, the rest cut
-    first = max((a for a, _ in breaks if font.getlength(film[:a]) <= room), default=0)
-    if not first:
-        return [fit_line(font, film, room)]
-    rest = next(b for a, b in breaks if a == first)
-    return [film[:first], fit_line(font, film[rest:], room)]
+def film_line(film: str, year: str, size: int, room: float):
+    """The focus title's film line and its type: "Name · Year" at the usual size when it fits,
+    else the name alone, in smaller type until it fits on one line (owner's call, Dec 27, 2026:
+    the full name on one line, neither cut nor wrapped; the TV fits the whole title into a fixed
+    220 by 100 dp box, so a long name can only be smaller). Cut with an ellipsis only past
+    half size."""
+    from PIL import ImageFont
+
+    font = ImageFont.truetype(str(LABEL_FONT), size)
+    full = f"{film} · {year}" if year else film
+    if font.getlength(full) <= room:
+        return full, font
+    floor = max(12, size // 2)
+    while font.getlength(film) > room and font.size > floor:
+        font = ImageFont.truetype(str(LABEL_FONT), font.size - 1)
+    return fit_line(font, film, room), font
 
 
 def title_font(name: str, w: int, h: int):
@@ -1259,12 +1240,6 @@ def title_logo(
     height = row + gap + band
     widest = round(height * FOCUS_BOX)  # the box's shape
     baseline = row + gap + cap  # the name's baseline, the same on every card
-    lines: list[str] = []
-    if art is None and label and label[0]:
-        lines = film_lines(small, label[0], label[1], widest)
-    # a second line takes most of the gap, so the box keeps its shape and its type size
-    leading = round(small.size * 1.12)
-    lines_bottom = row + leading * (len(lines) - 1) if lines else 0
     mark = Image.new("RGBA", (widest, height))
     draw = ImageDraw.Draw(mark)
     if logo:
@@ -1282,8 +1257,6 @@ def title_logo(
         by_ink = (area * 0.45 / max(1.0, ink)) ** 0.5
         scale = max((by_area * by_ink) ** 0.5, cap * 0.8 / sign.height)
         scale = min(scale, widest / sign.width, (cap + gap * 0.5) / sign.height)
-        if len(lines) > 1:  # a tall logo stays clear of a two-line film name
-            scale = min(scale, (baseline - lines_bottom - gap * 0.3) / sign.height)
         sign = fit_art(sign, sign.width * scale, sign.height * scale)
         mark.alpha_composite(sign, (0, baseline - sign.height))
         name_top = baseline - sign.height
@@ -1297,14 +1270,12 @@ def title_logo(
     if art is not None:
         art = fit_art(art, widest * 0.8, row + gap * 0.6)
         mark.alpha_composite(art, (0, max(0, name_top - round(gap * 0.4) - art.height)))
-    for i, line in enumerate(lines):
-        left = small.getbbox(line)[0]
+    elif label and label[0]:
+        # on the usual line's baseline, whatever its size, so it keeps clear of the name
+        line, font_line = film_line(label[0], label[1], round(small.size), widest)
+        left = font_line.getbbox(line)[0]
         draw.text(
-            (-left, s_ascent - s_top + i * leading),
-            line,
-            font=small,
-            fill=(232, 232, 232, 255),
-            anchor="ls",
+            (-left, s_ascent - s_top), line, font=font_line, fill=(232, 232, 232, 255), anchor="ls"
         )
     pad = 24
     out = Image.new("RGBA", (mark.width + 2 * pad, mark.height + 2 * pad))
@@ -1591,11 +1562,12 @@ def poster_urls(meta: dict) -> list[str]:
 FRESH_LISTS = {"mdblist.86934": 45, "mdblist.2194": 45, "mdblist.18137": 60}
 FIRST_TRIES = 10  # a number-one card looks this far down its list for a usable picture
 # raise when the cards' drawing or picture sources change, so every card redraws on the next run
-ART_DESIGN = "2026-12-27-no-corner"  # redraw: corner film names off, long film lines wrap
+ART_DESIGN = "2026-12-27-one-line"  # redraw: corner names off, long film names on one line
 TOP10_HERO = "b"  # raise when the top 10 big pictures' choice changes: all redrawn next run
 # raise when the tile design changes: w = wide 16:9 tile, x = smaller number, y = tall poster
-# tiles that open into the wide one (Dec 26), z = title art beside the number (Dec 27)
-TILE_STYLE = "z"
+# tiles that open into the wide one (Dec 26), z = title art beside the number (Dec 27),
+# n = square Netflix-style tiles with the real poster (Dec 27)
+TILE_STYLE = "n"
 
 
 def rank_number(rank: int, height: int, room: int):
@@ -1720,47 +1692,74 @@ def wide_tile(rank: int, picture: bytes, art: bytes | None = None, poster: bool 
     return out.getvalue()
 
 
-def poster_tile(rank: int, poster: bytes, art: bytes | None = None, name: str = "") -> bytes:
-    """A tall top 10 tile (layout C): a tall picture (a cut of the title's big picture, or its
-    poster) filling it, its rank as a white number bottom left (TOP10_POSTER_NUMBER of the
-    height) over a soft dark corner, and the title's English title art beside the number
-    (owner's pick Dec 27, 2026: the names showed only on focus), like Netflix's top 10, or its
-    name in plain type where the title art would not read."""
-    from PIL import Image, ImageDraw, ImageFont, ImageOps
+def outlined_number(rank: int, height: int):
+    """The rank Netflix style: a tall Anton number, near black with a grey outline, as an RGBA
+    layer cropped to its ink. A 10 is drawn narrower, at the same height."""
+    from PIL import Image, ImageDraw, ImageFont
 
-    w, h = TOP10_POSTER
+    text = str(rank)
+    font = ImageFont.truetype(str(NUMBER_FONT), height * 2)
+    stroke = max(3, height // 80)
+    left, top, right, bottom = (round(v) for v in font.getbbox(text, stroke_width=stroke))
+    layer = Image.new("RGBA", (right - left + 8, bottom - top + 8))
+    ImageDraw.Draw(layer).text(
+        (4 - left, 4 - top),
+        text,
+        font=font,
+        fill=(12, 12, 12, 255),
+        stroke_width=stroke,
+        stroke_fill=(150, 150, 150, 255),
+    )
+    layer = layer.crop(layer.getchannel("A").getbbox() or (0, 0, 1, 1))
+    squeeze = 0.6 if len(text) > 1 else 1.0  # a 10 as wide as a 4, so its 0 still shows
+    scale = height / layer.height
+    return layer.resize(
+        (max(1, round(layer.width * scale * squeeze)), height), Image.Resampling.LANCZOS
+    )
+
+
+def square_tile(rank: int, poster: bytes, art: bytes | None = None, name: str = "") -> bytes:
+    """A square top 10 tile (owner's pick Dec 27, 2026: Netflix style, the names on the tiles):
+    the rank as a big outlined number in the left third, partly behind the title's real poster,
+    which carries its own printed title, standing full height on the right. Without a poster
+    the picture is a 2:3 cut of the title's big picture, with its English title art (or its
+    name in plain type) at the bottom instead."""
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+
+    w, h = TOP10_SQUARE
+    tile = Image.new("RGB", (w, h), TOP10_GROUND)
+    pw = round(h * 2 / 3)
     with Image.open(io.BytesIO(poster)) as opened:
-        tile = ImageOps.fit(opened.convert("RGB"), (w, h), Image.Resampling.LANCZOS)
+        picture = ImageOps.fit(opened.convert("RGB"), (pw, h), Image.Resampling.LANCZOS)
     title = open_art(art)
     if title is not None and not focus_ready(title):
         title = None  # dark or hairline title art would vanish on the dark bottom
     if title is not None or name:
-        # a darker bottom, so the title art reads on a bright picture
         bottom = ramp(h, [(0, 0), (0.55, 0), (1, 200)]).transpose(Image.Transpose.ROTATE_270)
-        tile.paste(Image.new("RGB", (w, h), (0, 0, 0)), (0, 0), bottom.resize((w, h)))
-    # darker toward the bottom left corner, so the number reads on a bright poster
-    rise = ramp(h, [(0, 0), (0.6, 0), (1, 170)]).transpose(Image.Transpose.ROTATE_270)
-    side = ramp(w, [(0, 255), (0.7, 60), (1, 0)])
-    corner = Image.new("L", (w, h))
-    corner.paste(rise.resize((w, h)))
-    from PIL import ImageChops
-
-    corner = ImageChops.multiply(corner, side.resize((w, h)))
-    tile.paste(Image.new("RGB", (w, h), (0, 0, 0)), (0, 0), corner)
-    number, pad = rank_number(rank, round(h * TOP10_POSTER_NUMBER), round(w * 0.5))
-    x = round(w * 0.06) - pad
-    y = h - number.height + pad - round(h * 0.04)
-    tile.paste(number, (x, y), number)
-    right = x + number.width - pad + round(w * 0.05)  # beside the number
-    room = w - right - round(w * 0.05)
-    bottom_edge = y + number.height - pad  # the number's foot
-    if title is not None:
-        title = fit_art(title, room, h * 0.15)
-        tile.paste(title, (right + (room - title.width) // 2, bottom_edge - title.height), title)
-    elif name:
-        font = ImageFont.truetype(str(LABEL_FONT), round(h * 0.07))
-        text = fit_line(font, name, room)
-        ImageDraw.Draw(tile).text((right, bottom_edge), text, font=font, fill="white", anchor="ls")
+        picture.paste(Image.new("RGB", (pw, h), (0, 0, 0)), (0, 0), bottom.resize((pw, h)))
+        foot, room = round(h * 0.95), round(pw * 0.86)
+        if title is not None:
+            title = fit_art(title, room, h * 0.18)
+            picture.paste(title, ((pw - title.width) // 2, foot - title.height), title)
+        else:
+            font = ImageFont.truetype(str(LABEL_FONT), round(h * 0.06))
+            text = fit_line(font, name, room)
+            draw = ImageDraw.Draw(picture)
+            draw.text((pw // 2, foot), text, font=font, fill="white", anchor="ms")
+    number = outlined_number(rank, round(h * TOP10_SQUARE_NUMBER))
+    space = w - pw - round(w * 0.03)  # the number's clear room, off the tile's rounded corner
+    hidden = max(TOP10_HIDDEN, 1 - space / number.width)
+    if hidden > 0.4:  # never so far behind the poster that it misreads: smaller instead
+        k = space / (number.width * 0.6)
+        number = number.resize((round(number.width * k), round(number.height * k)))
+        hidden = 0.4
+    x = w - pw - round(number.width * (1 - hidden))
+    tile.paste(number, (x, h - number.height - round(h * 0.02)), number)
+    # a soft shadow where the poster stands over the number
+    shadow = Image.new("L", (w, h))
+    ImageDraw.Draw(shadow).rectangle((w - pw, 0, w, h), fill=150)
+    tile.paste(Image.new("RGB", (w, h)), (0, 0), shadow.filter(ImageFilter.GaussianBlur(14)))
+    tile.paste(picture, (w - pw, 0))
     out = io.BytesIO()
     tile.save(out, "JPEG", quality=86, optimize=True, progressive=True, subsampling=0)
     return out.getvalue()
@@ -1775,7 +1774,7 @@ def top10_item(
     logo: str | None = None,
     wide: str | None = None,
 ) -> dict:
-    """One title in our top 10 catalog: the addon's own details, our tall numbered tile as its
+    """One title in our top 10 catalog: the addon's own details, our square numbered tile as its
     poster and the wide one as its landscapePoster. Nuvio shows the backdrop, title art and
     description in the big picture when it is selected."""
     word = "movies" if kind == "movie" else "shows"
@@ -1788,7 +1787,7 @@ def top10_item(
         # the wide numbered tile when the TV opens a focused card wide, so the number stays
         # (without it, the app swaps in a bare backdrop)
         "landscapePoster": wide or poster,
-        "posterShape": "poster" if wide else "landscape",
+        "posterShape": "square" if wide else "landscape",
         "description": f"No. {rank} in {word} today. {about}"[:600].strip(),
     }
     if background:  # our own picks: the list's can be bright or carry text
@@ -1917,34 +1916,38 @@ def top_ten(
                 break
             if not path.is_file():
                 continue  # no picture anywhere: the next title takes this rank
-            # the tall tile the row shows at rest: cut from the same big picture as the wide tile
-            # it opens into, so no poster lettering fights the number; the poster if none passed
-            tall_name = name.removesuffix(".jpg") + "-p.jpg"
-            tall_path = folder / tall_name
-            if not tall_path.is_file() and hero_file.is_file():
+            # the square tile the row shows at rest: the title's real poster with its own
+            # printed title beside the number. When no poster loads, a cut of its big picture
+            # stands in under its own name, and each run tries the poster again, so a passing
+            # fault doesn't leave one odd tile in the row for as long as the title holds its rank
+            poster_name = name.removesuffix(".jpg") + "-s.jpg"
+            stand_name = name.removesuffix(".jpg") + "-sh.jpg"
+            poster_path, stand_path = folder / poster_name, folder / stand_name
+            if not poster_path.is_file():
+                for url in poster_urls(meta):
+                    if time.monotonic() > deadline:
+                        break
+                    try:
+                        poster_path.write_bytes(square_tile(rank, fetch(url)))
+                        break
+                    except (*FETCH_ERRORS, UnidentifiedImageError):
+                        continue
+            if not poster_path.is_file() and not stand_path.is_file() and hero_file.is_file():
                 art_data = logo_file.read_bytes() if logo_file.is_file() else None
-                tall_path.write_bytes(
-                    poster_tile(
+                stand_path.write_bytes(
+                    square_tile(
                         rank,
                         tall_crop(hero_file.read_bytes()),
                         art_data,
                         film_name(meta.get("name")),
                     )
                 )
-            if not tall_path.is_file():
-                for url in poster_urls(meta):
-                    if time.monotonic() > deadline:
-                        break
-                    try:
-                        tall_path.write_bytes(poster_tile(rank, fetch(url)))  # its own title on it
-                        break
-                    except (*FETCH_ERRORS, UnidentifiedImageError):
-                        continue
-                if not tall_path.is_file():
-                    late = time.monotonic() > deadline
-                    if late:
-                        break
-                    continue  # no poster and no picture: the next title takes this rank
+            tall_name = poster_name if poster_path.is_file() else stand_name
+            if not (folder / tall_name).is_file():
+                late = time.monotonic() > deadline
+                if late:
+                    break
+                continue  # no poster and no picture: the next title takes this rank
             keep.update({name, tall_name})
             background = logo = None
             if hero_file.is_file():
