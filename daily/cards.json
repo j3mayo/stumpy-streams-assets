@@ -23,13 +23,13 @@
  "top10": [
   {
    "kind": "movie",
-   "list": "mdblist.official.justwatch-streaming-charts.movies",
+   "list": "mdblist.official.most-watched-week.movies",
    "id": "stumpy-top10-movies",
    "name": "Top 10 Movies Today"
   },
   {
    "kind": "series",
-   "list": "mdblist.official.justwatch-streaming-charts.series",
+   "list": "mdblist.official.most-watched-week.series",
    "id": "stumpy-top10-shows",
    "name": "Top 10 Shows Today"
   }
