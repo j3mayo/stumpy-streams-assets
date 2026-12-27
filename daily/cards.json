@@ -135,23 +135,6 @@
    "max_age": 1
   },
   {
-   "id": "in-theaters",
-   "name": "In Theaters",
-   "fallback": "tt21357150",
-   "lists": [
-    [
-     "movie",
-     "tmdb.discover.movie.in_theaters.stumpy01"
-    ]
-   ],
-   "rotate": 3,
-   "pages": 2,
-   "top10_ok": true,
-   "first": true,
-   "unrated_ok": true,
-   "max_age": 1
-  },
-  {
    "id": "now-at-home",
    "name": "Now at Home",
    "fallback": "tt33764258",
@@ -167,26 +150,6 @@
    "first": true,
    "unrated_ok": true,
    "max_age": 1
-  },
-  {
-   "id": "most-anticipated",
-   "name": "Most Anticipated",
-   "fallback": "tt15239678",
-   "lists": [
-    [
-     "movie",
-     "mdblist.official.anticipated.movies"
-    ],
-    [
-     "series",
-     "mdblist.official.anticipated.series"
-    ]
-   ],
-   "rotate": 3,
-   "pages": 2,
-   "top10_ok": true,
-   "first": true,
-   "unrated_ok": true
   },
   {
    "id": "netflix",
@@ -468,6 +431,43 @@
    "providers": [
     520
    ]
+  },
+  {
+   "id": "in-theaters",
+   "name": "In Theaters",
+   "fallback": "tt21357150",
+   "lists": [
+    [
+     "movie",
+     "tmdb.discover.movie.in_theaters.stumpy01"
+    ]
+   ],
+   "rotate": 3,
+   "pages": 2,
+   "unrated_ok": true,
+   "max_age": 1,
+   "top10_ok": true,
+   "first": true
+  },
+  {
+   "id": "most-anticipated",
+   "name": "Most Anticipated",
+   "fallback": "tt15239678",
+   "lists": [
+    [
+     "movie",
+     "mdblist.official.anticipated.movies"
+    ],
+    [
+     "series",
+     "mdblist.official.anticipated.series"
+    ]
+   ],
+   "rotate": 3,
+   "pages": 2,
+   "unrated_ok": true,
+   "top10_ok": true,
+   "first": true
   },
   {
    "id": "critics-picks",
