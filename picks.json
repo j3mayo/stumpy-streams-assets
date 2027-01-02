@@ -1,0 +1,263 @@
+{
+ "christmas": {
+  "imdb": "tt0097958",
+  "title": "National Lampoon's Christmas Vacation",
+  "kind": "pool",
+  "source": "fanart"
+ },
+ "valentines-day": {
+  "imdb": "tt0414387",
+  "title": "Pride & Prejudice",
+  "kind": "pool",
+  "source": "fanart"
+ },
+ "summer-blockbusters": {
+  "imdb": "tt3606756",
+  "title": "Incredibles 2",
+  "kind": "pool",
+  "source": "fanart"
+ },
+ "halloween": {
+  "imdb": "tt0107688",
+  "title": "The Nightmare Before Christmas",
+  "kind": "pool",
+  "source": "fanart"
+ },
+ "thanksgiving": {
+  "imdb": "tt0105323",
+  "title": "Scent of a Woman",
+  "kind": "pool",
+  "source": "fanart"
+ },
+ "trending": {
+  "imdb": "tt31450459",
+  "title": "Digger",
+  "kind": "movie",
+  "year": "2026",
+  "source": "tmdb"
+ },
+ "hot-on-streaming": {
+  "imdb": "tt36408401",
+  "title": "THE FURTHER MIS-ADVENTURES OF CLIFF BOOTH",
+  "kind": "movie",
+  "year": "2026",
+  "source": "tmdb"
+ },
+ "rising": {
+  "imdb": "tt38686316",
+  "title": "Ghost Soldier",
+  "kind": "movie",
+  "year": "2026",
+  "source": "fanart"
+ },
+ "new-releases": {
+  "imdb": "tt43621069",
+  "title": "Lilo & Scratch",
+  "kind": "movie",
+  "year": "2026",
+  "source": "tmdb"
+ },
+ "now-at-home": {
+  "imdb": "tt32558705",
+  "title": "The Hunger Games: Sunrise on the Reaping",
+  "kind": "movie",
+  "year": "2026",
+  "source": "fanart"
+ },
+ "in-theaters": {
+  "imdb": "tt21357150",
+  "title": "Avengers: Doomsday",
+  "kind": "movie",
+  "year": "2026",
+  "source": "fanart"
+ },
+ "most-anticipated": {
+  "imdb": "tt16360004",
+  "title": "Spider-Man: Beyond the Spider-Verse",
+  "kind": "movie",
+  "year": "2027",
+  "source": "tmdb"
+ },
+ "netflix": {
+  "imdb": "tt12300742",
+  "title": "Bugonia",
+  "kind": "movie",
+  "year": "2025",
+  "source": "fanart"
+ },
+ "disney-plus": {
+  "imdb": "tt13186482",
+  "title": "Mufasa: The Lion King",
+  "kind": "movie",
+  "year": "2024",
+  "source": "fanart"
+ },
+ "hbo-max": {
+  "imdb": "tt15435876",
+  "title": "The Penguin",
+  "kind": "series",
+  "year": "2024",
+  "source": "fanart"
+ },
+ "hulu": {
+  "imdb": "tt35672862",
+  "title": "Hokum",
+  "kind": "movie",
+  "year": "2026",
+  "source": "fanart"
+ },
+ "prime-video": {
+  "imdb": "tt11794812",
+  "title": "Cross",
+  "kind": "series",
+  "year": "2024",
+  "source": "fanart"
+ },
+ "apple-tv": {
+  "imdb": "tt16418808",
+  "title": "Sugar (2024)",
+  "kind": "series",
+  "year": "2024",
+  "source": "fanart"
+ },
+ "paramount-plus": {
+  "imdb": "tt29268110",
+  "title": "Smile 2",
+  "kind": "movie",
+  "year": "2024",
+  "source": "tmdb"
+ },
+ "peacock": {
+  "imdb": "tt32063050",
+  "title": "Bridget Jones: Mad About the Boy",
+  "kind": "movie",
+  "year": "2025",
+  "source": "tmdb"
+ },
+ "discovery-plus": {
+  "imdb": "tt20202860",
+  "title": "Murdaugh Murders: Deadly Dynasty",
+  "kind": "series",
+  "year": "2022",
+  "source": "fanart"
+ },
+ "critics-picks": {
+  "imdb": "tt30955673",
+  "title": "House of David",
+  "kind": "series",
+  "year": "2025",
+  "source": "fanart"
+ },
+ "hidden-gems": {
+  "imdb": "tt5177114",
+  "title": "Young Woman and the Sea",
+  "kind": "movie",
+  "year": "2024",
+  "source": "tmdb"
+ },
+ "crowd-pleasers": {
+  "imdb": "tt1345836",
+  "title": "The Dark Knight Rises",
+  "kind": "movie",
+  "year": "2012",
+  "source": "fanart"
+ },
+ "true-stories": {
+  "imdb": "tt1984119",
+  "title": "Feud",
+  "kind": "series",
+  "year": "2017",
+  "source": "tmdb"
+ },
+ "action": {
+  "imdb": "tt1392190",
+  "title": "Mad Max: Fury Road",
+  "kind": "movie",
+  "year": "2015",
+  "source": "fanart"
+ },
+ "animation": {
+  "imdb": "tt6741278",
+  "title": "INVINCIBLE (2021)",
+  "kind": "series",
+  "year": "2021",
+  "source": "fanart"
+ },
+ "comedy": {
+  "imdb": "tt10986410",
+  "title": "Ted Lasso",
+  "kind": "series",
+  "year": "2020",
+  "source": "fanart"
+ },
+ "crime": {
+  "imdb": "tt4052886",
+  "title": "Lucifer",
+  "kind": "series",
+  "year": "2016",
+  "source": "fanart"
+ },
+ "documentary": {
+  "imdb": "tt7889220",
+  "title": "Dirty Money (2018)",
+  "kind": "series",
+  "year": "2018",
+  "source": "tmdb"
+ },
+ "drama": {
+  "imdb": "tt2582802",
+  "title": "Whiplash",
+  "kind": "movie",
+  "year": "2014",
+  "source": "fanart"
+ },
+ "family": {
+  "imdb": "tt3986586",
+  "title": "Fuller House",
+  "kind": "series",
+  "year": "2016",
+  "source": "fanart"
+ },
+ "fantasy": {
+  "imdb": "tt0120689",
+  "title": "The Green Mile",
+  "kind": "movie",
+  "year": "1999",
+  "source": "fanart"
+ },
+ "horror": {
+  "imdb": "tt8772262",
+  "title": "Midsommar",
+  "kind": "movie",
+  "year": "2019",
+  "source": "fanart"
+ },
+ "mystery": {
+  "imdb": "tt27543632",
+  "title": "The Housemaid",
+  "kind": "movie",
+  "year": "2025",
+  "source": "fanart"
+ },
+ "rom-coms": {
+  "imdb": "tt9214832",
+  "title": "Emma.",
+  "kind": "movie",
+  "year": "2020",
+  "source": "fanart"
+ },
+ "sci-fi": {
+  "imdb": "tt12042730",
+  "title": "Project Hail Mary",
+  "kind": "movie",
+  "year": "2026",
+  "source": "fanart"
+ },
+ "thriller": {
+  "imdb": "tt32338669",
+  "title": "Mutiny",
+  "kind": "movie",
+  "year": "2026",
+  "source": "fanart"
+ }
+}
